@@ -288,6 +288,8 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:90;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:0}
 .totop:hover{background:var(--ink);color:var(--panel)} .totop:focus-visible{outline:3px solid #2563eb;outline-offset:2px} .totop[hidden]{display:none}
+
+.p5 tr.copied td{background:color-mix(in srgb,#facc15 38%,var(--panel));box-shadow:inset 0 0 0 1px #eab308} .p5 tr.copied td:first-child{box-shadow:inset 4px 0 0 #eab308} .p5 .job.copied{background:color-mix(in srgb,#facc15 30%,var(--panel));border-color:#eab308;box-shadow:inset 5px 0 0 #eab308} #p5tbl td,#p5tbl th{white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -371,8 +373,9 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 <g fill="var(--line-strong)"><rect x="8" y="71" width="56" height="4" rx="2"/><rect x="8" y="80" width="44" height="4" rx="2"/></g>
 <g transform="translate(76 68)"><rect x="3" y="0" width="14" height="16" rx="3" fill="none" stroke="#ec4899" stroke-width="1.6"/><rect x="0" y="4" width="14" height="16" rx="3" fill="var(--panel)" stroke="#ec4899" stroke-width="1.6"/></g></g></svg><span class="no">โปรแกรม 3</span><h2>อัปเดตแพลนงานช่าง / ติดตามปิดงาน</h2><p>เทียบเลข non ในแพลนกับไฟล์ Excel MA และ OM แล้วดึงเฉพาะงานใหม่ พร้อมบรรทัดแพลน ชื่อช่าง และทีม ให้คัดลอกไปใช้ต่อ พร้อมสรุปสถานะงานและติดตามงานที่เลยเวลา Slot แต่ยังไม่ปิดใบงาน</p><span class="go">เปิดโปรแกรม →</span></a>
     <a class="pcard" href="#soa" style="--c:#0ea5e9"><svg class="art" viewBox="0 0 320 150" role="img" aria-label="ภาพประกอบ: ไฟล์ Excel ถูกแปลงเป็นรายละเอียดงาน 8 บรรทัด พร้อมปุ่มคัดลอก"><rect x="0.5" y="0.5" width="319" height="149" rx="12" fill="var(--empty-bg)" stroke="var(--line)"/><g transform="translate(18 32)"><rect width="76" height="86" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/><rect width="76" height="16" rx="8" fill="#16a34a"/><rect y="8" width="76" height="8" fill="#16a34a"/><g stroke="var(--line-strong)"><line x1="0" y1="34" x2="76" y2="34"/><line x1="0" y1="52" x2="76" y2="52"/><line x1="0" y1="70" x2="76" y2="70"/><line x1="25" y1="16" x2="25" y2="86"/><line x1="50" y1="16" x2="50" y2="86"/></g></g><g stroke="#0ea5e9" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M104 75 H128"/><path d="M122 69 L128 75 L122 81"/></g><g transform="translate(138 14)"><rect width="164" height="122" rx="8" fill="var(--panel)" stroke="#0ea5e9"/><g fill="var(--line-strong)"><rect x="12" y="14" width="90" height="5" rx="2.5"/><rect x="12" y="28" width="116" height="5" rx="2.5"/><rect x="12" y="42" width="100" height="5" rx="2.5"/><rect x="12" y="56" width="124" height="5" rx="2.5"/><rect x="12" y="70" width="84" height="5" rx="2.5"/><rect x="12" y="84" width="108" height="5" rx="2.5"/><rect x="12" y="98" width="96" height="5" rx="2.5"/></g></g></svg><span class="no">โปรแกรม 4</span><h2>รายละเอียดงาน (กรณี SOA ล่ม)</h2><p>อัปโหลดไฟล์ใบงานแบบเดิม แล้วสร้างรายละเอียดงาน 8 หัวข้อ (ช่าง, Access Number, เวลานัด, ที่อยู่, Title, พิกัด, ชื่อลูกค้า, เบอร์โทร) พร้อมปุ่มคัดลอก</p><span class="go">เปิดโปรแกรม →</span></a>
+    <a class="pcard" href="#failed" style="--c:#dc2626"><svg class="art" viewBox="0 0 320 150" role="img" aria-label="ภาพประกอบ: ตารางใบงาน Failed ที่คัดลอกไปวางในชีตได้"><rect x="0.5" y="0.5" width="319" height="149" rx="12" fill="var(--empty-bg)" stroke="var(--line)"/><g transform="translate(20 22)"><rect width="280" height="106" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/><rect width="280" height="22" rx="8" fill="#dc2626"/><rect y="12" width="280" height="10" fill="#dc2626"/><g stroke="var(--line-strong)"><line x1="0" y1="46" x2="280" y2="46"/><line x1="0" y1="68" x2="280" y2="68"/><line x1="0" y1="90" x2="280" y2="90"/><line x1="56" y1="22" x2="56" y2="106"/><line x1="112" y1="22" x2="112" y2="106"/><line x1="168" y1="22" x2="168" y2="106"/><line x1="224" y1="22" x2="224" y2="106"/></g><g stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"><path d="M240 30 l10 10 M250 30 l-10 10"/></g></g></svg><span class="no">โปรแกรม 5</span><h2>ติดตามใบงาน Failed</h2><p>อัปโหลดไฟล์ Excel แล้วเลือกดู 2 แบบ: เก็บข้อมูลลงชีต (14 คอลัมน์ คัดลอกไปวางได้ทันที) หรือนำข้อมูลไปแจ้งทีมพื้นที่</p><span class="go">เปิดโปรแกรม →</span></a>
   </div>
-  <p class="note">ข้อมูลของโปรแกรม 1 เก็บในเบราว์เซอร์เครื่องนี้ · โปรแกรม 2, 3 และ 4 ไม่บันทึกข้อมูลลูกค้าไว้เลย (อยู่ในหน้าจอจนกว่าจะปิดหรือรีเฟรช) เก็บเฉพาะค่าที่ตั้งไว้ เช่น ชื่อทีมผู้ขอ</p>
+  <p class="note">ข้อมูลของโปรแกรม 1 เก็บในเบราว์เซอร์เครื่องนี้ · โปรแกรม 2, 3, 4 และ 5 ไม่บันทึกข้อมูลลูกค้าไว้เลย (อยู่ในหน้าจอจนกว่าจะปิดหรือรีเฟรช) เก็บเฉพาะค่าที่ตั้งไว้ เช่น ชื่อทีมผู้ขอ</p>
 </div>
 
 <div id="p2" class="page p2" hidden>
@@ -447,6 +450,27 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:13px"><input type="checkbox" id="p4hdr"> แถวแรกเป็นหัวตาราง (ไม่นับเป็นใบงาน)</label>
     <div class="maps" id="p4maps"></div><div class="pvwrap" style="margin-top:12px" id="p4pv"></div></section>
   <section id="p4out" hidden><div class="panel" style="border-left-color:var(--g-d)"><h2>ค้นหา / กรอง</h2><div class="tools"><label class="muted" style="font-size:13px;display:flex;flex-direction:column;gap:3px">ค้นหา non (Access Number) — ใส่หลายเลขได้ คั่นด้วยเว้นวรรค จุลภาค หรือขึ้นบรรทัดใหม่<textarea id="p4non" rows="2" placeholder="เช่น 8802524773 8800902904" style="min-width:300px;min-height:44px"></textarea></label><label class="muted" style="font-size:13px;display:flex;flex-direction:column;gap:3px">เลือกทีม (Contract Team)<select id="p4teamSel" style="min-width:200px"><option value="">ทุกทีม</option></select></label><label class="muted" style="font-size:13px;display:flex;flex-direction:column;gap:3px">หรือพิมพ์ค้นหาทีม<input type="search" id="p4team" list="p4teams" placeholder="พิมพ์หรือเลือกทีม" style="padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink)"><datalist id="p4teams"></datalist></label><label class="muted" style="font-size:13px;display:flex;flex-direction:column;gap:3px">ค้นหาช่าง / ลูกค้า<input type="search" id="p4q" placeholder="ชื่อช่าง หรือ ชื่อลูกค้า" style="padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink)"></label><label class="muted" style="font-size:13px;display:flex;flex-direction:column;gap:3px">เรียงตาม<select id="p4sort"><option value="file">ลำดับในไฟล์</option><option value="eng">ชื่อช่าง</option><option value="time">เวลานัด</option></select></label></div><div class="tools" style="margin-bottom:0"><button class="btn small primary" id="p4copyAll">คัดลอกทั้งหมด</button><button class="btn small" id="p4xlsx">ส่งออก Excel</button><span class="muted" style="font-size:12px">"คัดลอกทั้งหมด" คัดลอกเฉพาะใบงานที่แสดงอยู่ตามการค้นหา · แต่ละใบงานมีปุ่มคัดลอกของตัวเองในการ์ด</span></div></div><div id="p4list"></div></section>
+</div>
+
+<div id="p5" class="page p2 p5" hidden>
+  <div class="ptop"><a class="homebtn" href="#">← หน้าแรก</a><h1>ติดตามใบงาน Failed</h1><span class="grow"></span><span class="muted" id="p5count"></span></div>
+  <section class="panel"><h2>① นำเข้าไฟล์ Excel / CSV</h2>
+    <div class="grid2">
+      <div><div class="drop" id="p5drop" tabindex="0" role="button">ลากไฟล์ Excel / CSV มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์ (.xlsx .xls .csv)</div><input type="file" id="p5file" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div>
+      <div><textarea id="p5paste" placeholder="หรือวางข้อมูลดิบที่คัดลอกจาก Excel (คั่นด้วย Tab) พร้อมหัวตาราง"></textarea><div class="tools" style="margin-top:6px"><button class="btn small" id="p5pasteGo">อ่านข้อมูลที่วาง</button></div></div>
+    </div>
+    <div id="p5fileinfo" class="muted" style="margin-top:8px"></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">โปรแกรมนี้ไม่บันทึกข้อมูลลูกค้าไว้ในเครื่องหรือส่งออกไปที่ใด (อยู่ในหน้าจอจนกว่าจะปิดหรือรีเฟรช)</p>
+  </section>
+  <section class="panel" id="p5mapPanel" hidden><details><summary style="cursor:pointer;font-weight:700">② ตรวจสอบการจับคู่คอลัมน์ <span class="muted" style="font-weight:400">(กดเพื่อดู/ปรับ — ช่องที่ไม่มีข้อมูลในไฟล์จะเว้นว่าง)</span></summary>
+    <label style="display:flex;gap:6px;align-items:center;margin:10px 0;font-size:13px"><input type="checkbox" id="p5hdr"> แถวแรกเป็นหัวตาราง (ไม่นับเป็นใบงาน)</label>
+    <div class="maps" id="p5maps"></div></details></section>
+  <section id="p5out" hidden>
+    <div class="tools" role="tablist" aria-label="เลือกหน้าแสดงผล"><button class="btn primary" id="p5v1" role="tab" data-p5v="1">1 · เก็บข้อมูลลงชีต</button><button class="btn" id="p5v2" role="tab" data-p5v="2">2 · นำข้อมูลไปแจ้งทีมพื้นที่</button><span class="grow" style="flex:1"></span>
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="p5only" checked> เฉพาะ Task Status = Failed</label></div>
+    <div class="tools"><input type="search" id="p5q" placeholder="ค้นหา Access Number / Request No. / ลูกค้า" style="min-width:260px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink)"><label class="muted" style="font-size:13px">ทีม <select id="p5team"></select></label></div>
+    <div id="p5body"></div>
+  </section>
 </div>
 
 <script>/*!
@@ -596,8 +620,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '33.7';
+const APP_VERSION = '34';
 const CHANGELOG = [
+  ['34', '2026-11-29', 'เพิ่มโปรแกรม 5: ติดตามใบงาน Failed — อัปโหลดไฟล์ Excel/CSV แล้วแสดง 2 หน้า: (1) เก็บข้อมูลลงชีต 14 คอลัมน์ พร้อมปุ่มคัดลอก/ส่งออก (2) นำข้อมูลไปแจ้งทีมพื้นที่ จัดกลุ่มตาม Contract Team'],
   ['33.7', '2026-11-28', 'ทุกโปรแกรม: เพิ่มปุ่มลูกศร ↑ ลอยมุมขวาล่าง กดแล้วเลื่อนกลับขึ้นบนสุด (โผล่เมื่อเลื่อนลงมา)'],
   ['33.6', '2026-11-28', 'โปรแกรม 1: ชื่อทีมในสรุปบริษัทต้นทาง เก็บทุกอย่างหลัง " - " จนถึงตัวสุดท้าย (รวม (BKK)_รหัส_FTB,PLB)'],
   ['33.5', '2026-11-28', 'โปรแกรม 1: สรุปบริษัทต้นทาง — ย่อชื่อทีม (เก็บส่วนหลัง " - " ตัดรหัสตัวเลขท้ายและวงเล็บท้าย) และเว้นบรรทัดระหว่างหัวข้อ/ชื่อทีม/รายการ'],
@@ -2973,13 +2998,130 @@ const P4 = (() => {
   return { init, _t: { text, get recs() { return recs; }, setRaw } };
 })();
 
+/* ===== โปรแกรม 5: ติดตามใบงาน Failed — แยกจากโปรแกรมอื่น ไม่บันทึกข้อมูลลูกค้า ===== */
+const P5 = (() => {
+  const $$ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // คอลัมน์ผลลัพธ์ตามลำดับที่ผู้ใช้กำหนด (copy ไปวางชีตได้ทันที)
+  const COLS = [
+    { k: 'req', th: 'Siebel Request No.', syn: ['siebelrequestno', 'requestno', 'requestnumber'] },
+    { k: 'acc', th: 'Access Number', syn: ['accessnumber', 'accessno'] },
+    { k: 'cust', th: 'Customer Name', syn: ['customername', 'ชื่อลูกค้า'] },
+    { k: 'team', th: 'Contract Team', syn: ['contractteam', 'team', 'ทีม'] },
+    { k: 'region', th: 'Region', syn: ['region'] },
+    { k: 'owner', th: 'Product Owner', syn: ['productowner'] },
+    { k: 'reason', th: 'Fail Reason', syn: ['failreason', 'failedreason', 'rejectreason'] },
+    { k: 'failTime', th: 'เวลาที่ ตก Fail', syn: ['เวลาที่ตกfail', 'เวลาตกfail', 'failtime', 'failedtime'] },
+    { k: 'plan', th: 'Plan Arrival Time', syn: ['planarrivaltime', 'planarrival'] },
+    { k: 'assign', th: 'Assign Technician Time', syn: ['assigntechniciantime', 'assigntime'] },
+    { k: 'd1', th: 'Diff Time(K-J)', syn: ['difftimekj'] },
+    { k: 'd2', th: 'Diff Time(K-L)', syn: ['difftimekl'] },
+    { k: 'sla', th: 'SLA (IN/OUT)', syn: ['slainout', 'sla'] },
+    { k: 'remark', th: 'Remark', syn: ['remark', 'หมายเหตุ'] }
+  ];
+  const STAT = { k: 'status', th: 'Task Status (ใช้กรอง Failed)', syn: ['taskstatus'] };
+  const ALL = COLS.concat([STAT]);
+  let raw = [], hasHdr = false, map = {}, srcName = '', recs = [], view = 1, lastCopied = null; // lastCopied: n | 'all'
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9฀-๿]+/g, '');
+  function autoMap(rows) { const hdr = (rows[0] || []).map(norm), m = {}; let hits = 0; ALL.forEach(f => { const i = hdr.findIndex(x => x && f.syn.includes(x)); if (i >= 0) { m[f.k] = i; hits++; } }); return { m, hits }; }
+  function serialToStr(v) { const d = new Date(Math.round((v - 25569) * 86400) * 1000), p = n => String(n).padStart(2, '0'); return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()); }
+  function cell(row, k) {
+    const i = map[k]; if (i == null || i < 0) return ''; const v = row[i]; if (v == null || v === '') return '';
+    if (typeof v === 'number') return (['plan', 'failTime', 'assign'].includes(k) && v > 25569 && v < 90000) ? serialToStr(v) : String(v);
+    if (v instanceof Date) return serialToStr(v.getTime() / 86400000 + 25569);
+    return String(v).replace(/\s*[\r\n\t]+\s*/g, ' ').trim();
+  }
+  function build() {
+    recs = []; raw.slice(hasHdr ? 1 : 0).forEach(row => {
+      if (!row || !row.some(x => x !== '' && x != null)) return;
+      const f = {}; ALL.forEach(c => { f[c.k] = cell(row, c.k); });
+      recs.push({ n: recs.length + 1, f, line: COLS.map(c => f[c.k]).join('\t'), failed: String(f.status).trim().toLowerCase() === 'failed' });
+    });
+  }
+  const hasStatus = () => map.status != null && map.status >= 0;
+  function visible() {
+    const only = $$('p5only').checked && hasStatus(), q = ($$('p5q').value || '').trim().toLowerCase(), tm = $$('p5team').value;
+    return recs.filter(r => (!only || r.failed) && (!tm || (tm === '__none' ? !r.f.team : r.f.team === tm)) && (!q || [r.f.acc, r.f.req, r.f.cust].some(x => String(x).toLowerCase().includes(q))));
+  }
+  function teamList() {
+    const base = recs.filter(r => !($$('p5only').checked && hasStatus()) || r.failed), cnt = {}; base.forEach(r => { if (r.f.team) cnt[r.f.team] = (cnt[r.f.team] || 0) + 1; });
+    const sel = $$('p5team'), cur = sel.value, t = Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'th'));
+    sel.innerHTML = '<option value="">ทุกทีม (' + base.length + ')</option>' + t.map(x => '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' + esc(x) + ' (' + cnt[x] + ')</option>').join('') + (base.some(r => !r.f.team) ? '<option value="__none"' + (cur === '__none' ? ' selected' : '') + '>(ไม่มีทีม)</option>' : '');
+  }
+  function renderMap() {
+    const cols = Math.max.apply(null, raw.slice(0, 20).map(r => r.length).concat([0])), hdr = hasHdr ? raw[0] : [];
+    const letter = i => { let s = '', n = i + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+    const opts = sel => '<option value="-1"' + (sel == null || sel < 0 ? ' selected' : '') + '>— ไม่มีในไฟล์ (เว้นว่าง) —</option>' + Array.from({ length: cols }, (_, i) => '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>คอลัมน์ ' + (i + 1) + ' (' + letter(i) + ')' + (hdr[i] ? ' · ' + esc(String(hdr[i]).slice(0, 24)) : '') + '</option>').join('');
+    $$('p5maps').innerHTML = ALL.map(f => '<label>' + esc(f.th) + '<select data-p5map="' + f.k + '">' + opts(map[f.k]) + '</select></label>').join('');
+    $$('p5mapPanel').hidden = false; $$('p5hdr').checked = hasHdr;
+  }
+  const HEAD = COLS.map(c => c.th).join('\t');
+  function viewSheet(list) {
+    const th = '<tr><th>#</th>' + COLS.map(c => '<th>' + esc(c.th) + '</th>').join('') + '<th><button class="btn small primary" data-p5="all">คัดลอกทั้งหมด (' + list.length + ')</button></th></tr>';
+    const rows = list.map(r => '<tr data-n="' + r.n + '" class="' + (lastCopied === 'all' || lastCopied === r.n ? 'copied' : '') + '"><td>' + r.n + '</td>' + COLS.map(c => '<td>' + esc(r.f[c.k]) + '</td>').join('') + '<td><button class="btn small" data-p5="row" data-n="' + r.n + '">' + (lastCopied === 'all' || lastCopied === r.n ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></td></tr>').join('');
+    return '<div class="tools"><button class="btn small" data-p5="allhead">คัดลอกทั้งหมดพร้อมหัวตาราง</button><span class="muted" style="font-size:12px">คัดลอกแล้วกด Ctrl+V ในชีต Excel ได้ทันที (คั่นด้วย Tab ตามลำดับคอลัมน์ข้างล่าง) · ช่องที่ไม่มีข้อมูลในไฟล์ถูกเว้นว่างไว้ ไม่เดาข้อมูล</span></div><div class="tscroll"><table class="data" id="p5tbl"><thead>' + th + '</thead><tbody>' + (rows || '<tr><td colspan="' + (COLS.length + 2) + '" class="muted">ไม่พบใบงานตามเงื่อนไข</td></tr>') + '</tbody></table></div>';
+  }
+  const teamText = (team, rows) => 'ทีม ' + (team || '(ไม่มีทีม)') + '\n' + rows.map(r => [r.f.acc, r.f.req, r.f.plan, r.f.reason].filter(Boolean).join(' | ')).join('\n');
+  function teamGroups(list) { const g = {}; list.forEach(r => { (g[r.f.team || ''] = g[r.f.team || ''] || []).push(r); }); return Object.keys(g).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'th')).map(t => ({ team: t, rows: g[t], text: teamText(t, g[t]) })); }
+  function viewNotify(list) {
+    const gs = teamGroups(list);
+    let o = '<div class="banner warn" style="margin-bottom:10px">รูปแบบข้อความแจ้งทีมพื้นที่เป็นแบบเริ่มต้นชั่วคราว (Access Number | Request No. | Plan Arrival Time | Fail Reason) — จะปรับให้ตรงตัวอย่างที่คุณส่งให้</div><div class="tools"><button class="btn small primary" data-p5="notifyAll">คัดลอกทั้งหมด (' + list.length + ' ใบงาน)</button></div>';
+    return o + (gs.map((x, i) => '<div class="job ' + (lastCopied === 't' + i || lastCopied === 'all' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(x.team || '(ไม่มีทีม)') + '</b><span class="muted">' + x.rows.length + ' งาน</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="team" data-i="' + i + '">' + (lastCopied === 't' + i || lastCopied === 'all' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(x.text) + '</pre></div></div>').join('') || '<p class="muted">ไม่พบใบงานตามเงื่อนไข</p>');
+  }
+  function render() {
+    teamList(); const list = visible(), nf = recs.filter(r => r.failed).length;
+    $$('p5out').hidden = !recs.length;
+    $$('p5count').textContent = recs.length ? (hasStatus() ? 'Failed ' + nf + ' จาก ' + recs.length + ' ใบงาน' : recs.length + ' ใบงาน') + (srcName ? ' · ' + srcName : '') : '';
+    $$('p5v1').classList.toggle('primary', view === 1); $$('p5v2').classList.toggle('primary', view === 2);
+    $$('p5v1').setAttribute('aria-selected', view === 1); $$('p5v2').setAttribute('aria-selected', view === 2);
+    $$('p5body').innerHTML = view === 1 ? viewSheet(list) : viewNotify(list);
+  }
+  function refresh() { build(); renderMap(); lastCopied = null; render(); }
+  function setRaw(rows, name) {
+    raw = rows.filter(r => r && r.length); srcName = name || ''; if (!raw.length) { toast('ไม่พบข้อมูลในไฟล์', 'err'); return; }
+    const a = autoMap(raw); hasHdr = a.hits >= 3; map = {}; ALL.forEach(f => { map[f.k] = (hasHdr && a.m[f.k] != null) ? a.m[f.k] : -1; });
+    $$('p5team').value = ''; refresh();
+    const lack = COLS.filter(f => map[f.k] < 0).map(f => f.th), nf = recs.filter(r => r.failed).length;
+    $$('p5fileinfo').innerHTML = 'อ่านแล้ว ' + recs.length + ' แถว · ' + (hasHdr ? (hasStatus() ? 'พบ Failed ' + nf + ' ใบงาน' : '<b>ไม่พบคอลัมน์ Task Status — แสดงทุกแถว</b> (เลือกคอลัมน์ในข้อ ② ได้)') : '<b>ไม่พบหัวตาราง</b> — กรุณาเลือกคอลัมน์ในข้อ ②') + (lack.length && hasHdr ? '<br>ไม่มีในไฟล์ (เว้นว่างไว้): ' + esc(lack.join(', ')) : '');
+    if (hasHdr && hasStatus() && !nf) $$('p5fileinfo').innerHTML += '<br><b>ไม่พบใบงานที่ Task Status = Failed ในไฟล์นี้</b> (ติ๊กออกที่ "เฉพาะ Failed" เพื่อดูทุกแถว)';
+  }
+  async function loadFile(f) { if (!f) return; try { const sheets = await readAnyFile(f); const sh = sheets.find(s => s.rows && s.rows.some(r => r && r.length)) || sheets[0]; setRaw(sh.rows.map(r => r || []), f.name + (sheets.length > 1 ? ' [' + sh.name + ']' : '')); } catch (e) { toast('อ่านไฟล์ไม่ได้: ' + e.message, 'err'); } }
+  async function copy(t) {
+    try { await navigator.clipboard.writeText(t); toast('คัดลอกแล้ว', 'ok'); return true; } catch (e) {}
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
+    toast(ok ? 'คัดลอกแล้ว' : 'คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความแล้วกด Ctrl+C', ok ? 'ok' : 'err'); return ok;
+  }
+  function init() {
+    $$('p5drop').addEventListener('click', () => $$('p5file').click());
+    $$('p5drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $$('p5file').click(); } });
+    $$('p5file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f); });
+    ['dragover', 'dragenter'].forEach(ev => $$('p5drop').addEventListener(ev, e => { e.preventDefault(); $$('p5drop').classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => $$('p5drop').addEventListener(ev, e => { e.preventDefault(); $$('p5drop').classList.remove('over'); }));
+    $$('p5drop').addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
+    $$('p5pasteGo').addEventListener('click', () => { const t = $$('p5paste').value.replace(/\r/g, ''); const rows = t.split('\n').filter(l => l.trim()).map(l => l.split('\t')); if (!rows.length) { toast('ยังไม่ได้วางข้อมูล', 'err'); return; } setRaw(rows, 'ข้อมูลที่วาง'); });
+    $$('p5hdr').addEventListener('change', e => { hasHdr = e.target.checked; refresh(); });
+    $$('p5maps').addEventListener('change', e => { const k = e.target.dataset.p5map; if (!k) return; map[k] = +e.target.value; build(); lastCopied = null; render(); });
+    ['p5q'].forEach(id => $$(id).addEventListener('input', () => { lastCopied = null; render(); })); ['p5only', 'p5team'].forEach(id => $$(id).addEventListener('change', () => { lastCopied = null; render(); }));
+    document.querySelectorAll('[data-p5v]').forEach(b => b.addEventListener('click', () => { view = +b.dataset.p5v; lastCopied = null; render(); }));
+    $$('p5body').addEventListener('click', async e => {
+      const b = e.target.closest('[data-p5]'); if (!b) return; const a = b.dataset.p5, list = visible();
+      if (a === 'row') { const r = recs.find(x => x.n === +b.dataset.n); if (r && await copy(r.line)) { lastCopied = r.n; render(); } }
+      else if (a === 'all') { if (list.length && await copy(list.map(r => r.line).join('\n'))) { lastCopied = 'all'; render(); } }
+      else if (a === 'allhead') { if (list.length && await copy(HEAD + '\n' + list.map(r => r.line).join('\n'))) { lastCopied = 'all'; render(); } }
+      else if (a === 'team') { const gs = teamGroups(list), g = gs[+b.dataset.i]; if (g && await copy(g.text)) { lastCopied = 't' + b.dataset.i; render(); } }
+      else if (a === 'notifyAll') { const gs = teamGroups(list); if (gs.length && await copy(gs.map(g => g.text).join('\n\n'))) { lastCopied = 'all'; render(); } }
+    });
+  }
+  return { init };
+})();
+
 /* ===== หน้าแรก / สลับโปรแกรมด้วย hash: (ว่าง)=หน้าแรก #planner=จัดแพลน #dispatch=ขอเปิดพื้นที่ ===== */
 let __hsh = null;
 function route(h) {
   const hsh = typeof h === 'string' ? h : (location.hash || '').replace('#', ''); __hsh = hsh;
-  const to = hsh === 'planner' ? 'p1' : hsh === 'dispatch' ? 'p2' : hsh === 'update' ? 'p3' : hsh === 'soa' ? 'p4' : 'home';
-  ['home', 'p1', 'p2', 'p3', 'p4'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = id !== to; });
-  document.title = to === 'p1' ? 'โปรแกรมจัดแพลนช่าง' : to === 'p2' ? 'เตรียมข้อมูลขอเปิดพื้นที่จ่ายงาน' : to === 'p3' ? 'อัปเดตแพลนงานช่าง / ติดตามปิดงาน' : to === 'p4' ? 'รายละเอียดงาน (กรณี SOA ล่ม)' : 'ศูนย์รวมโปรแกรมงานช่าง';
+  const to = hsh === 'planner' ? 'p1' : hsh === 'dispatch' ? 'p2' : hsh === 'update' ? 'p3' : hsh === 'soa' ? 'p4' : hsh === 'failed' ? 'p5' : 'home';
+  ['home', 'p1', 'p2', 'p3', 'p4', 'p5'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = id !== to; });
+  document.title = to === 'p1' ? 'โปรแกรมจัดแพลนช่าง' : to === 'p2' ? 'เตรียมข้อมูลขอเปิดพื้นที่จ่ายงาน' : to === 'p3' ? 'อัปเดตแพลนงานช่าง / ติดตามปิดงาน' : to === 'p4' ? 'รายละเอียดงาน (กรณี SOA ล่ม)' : to === 'p5' ? 'ติดตามใบงาน Failed' : 'ศูนย์รวมโปรแกรมงานช่าง';
   if (to === 'p1' && typeof render === 'function') { try { render(); } catch (e) {} }
   window.scrollTo(0, 0);
 }
@@ -2987,7 +3129,7 @@ window.addEventListener('hashchange', route);
 // คลิกลิงก์ภายใน (#...) แล้วสลับหน้าทันทีด้วยสคริปต์ ไม่พึ่ง hashchange อย่างเดียว (กันกรณีเปิดในหน้าพรีวิว/iframe ที่บล็อกการเปลี่ยน hash)
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
-  const h = a.getAttribute('href').slice(1); if (h && !['planner', 'dispatch', 'update', 'soa'].includes(h)) return;
+  const h = a.getAttribute('href').slice(1); if (h && !['planner', 'dispatch', 'update', 'soa', 'failed'].includes(h)) return;
   e.preventDefault(); try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (x) { try { location.hash = h; } catch (y) {} }
   route(h);
 });
@@ -3005,5 +3147,6 @@ init();
 P2.init();
 P3.init();
 P4.init();
+P5.init();
 route();
 </script>
