@@ -453,7 +453,7 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 </div>
 
 <div id="p5" class="page p2 p5" hidden>
-  <div class="ptop"><a class="homebtn" href="#">← หน้าแรก</a><h1>ติดตามใบงาน Failed</h1><span class="grow"></span><span class="muted" id="p5count"></span></div>
+  <div class="ptop"><a class="homebtn" href="#">← หน้าแรก</a><h1>ติดตามใบงาน Failed</h1><span class="grow"></span><span class="muted" id="p5count"></span><button class="btn danger" id="p5clear" title="ล้างไฟล์และข้อมูลที่แสดงอยู่ทั้งหมด">🗑 ล้างข้อมูล</button></div>
   <section class="panel"><h2>① นำเข้าไฟล์ Excel / CSV</h2>
     <div class="grid2">
       <div><div class="drop" id="p5drop" tabindex="0" role="button">ลากไฟล์ Excel / CSV มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์ (.xlsx .xls .csv)</div><input type="file" id="p5file" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div>
@@ -620,8 +620,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34';
+const APP_VERSION = '34.1';
 const CHANGELOG = [
+  ['34.1', '2026-11-29', 'โปรแกรม 5: เพิ่มปุ่มสีแดง "ล้างข้อมูล" ที่แถบบน ล้างไฟล์ ข้อความที่วาง ตาราง และตัวกรองทั้งหมด'],
   ['34', '2026-11-29', 'เพิ่มโปรแกรม 5: ติดตามใบงาน Failed — อัปโหลดไฟล์ Excel/CSV แล้วแสดง 2 หน้า: (1) เก็บข้อมูลลงชีต 14 คอลัมน์ พร้อมปุ่มคัดลอก/ส่งออก (2) นำข้อมูลไปแจ้งทีมพื้นที่ จัดกลุ่มตาม Contract Team'],
   ['33.7', '2026-11-28', 'ทุกโปรแกรม: เพิ่มปุ่มลูกศร ↑ ลอยมุมขวาล่าง กดแล้วเลื่อนกลับขึ้นบนสุด (โผล่เมื่อเลื่อนลงมา)'],
   ['33.6', '2026-11-28', 'โปรแกรม 1: ชื่อทีมในสรุปบริษัทต้นทาง เก็บทุกอย่างหลัง " - " จนถึงตัวสุดท้าย (รวม (BKK)_รหัส_FTB,PLB)'],
@@ -3092,6 +3093,12 @@ const P5 = (() => {
     toast(ok ? 'คัดลอกแล้ว' : 'คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความแล้วกด Ctrl+C', ok ? 'ok' : 'err'); return ok;
   }
   function init() {
+    $$('p5clear').addEventListener('click', () => {
+      raw = []; recs = []; map = {}; hasHdr = false; srcName = ''; lastCopied = null; view = 1;
+      $$('p5paste').value = ''; $$('p5q').value = ''; $$('p5team').innerHTML = ''; $$('p5only').checked = true; $$('p5fileinfo').textContent = '';
+      $$('p5maps').innerHTML = ''; $$('p5mapPanel').hidden = true; $$('p5body').innerHTML = ''; $$('p5out').hidden = true; $$('p5count').textContent = '';
+      toast('ล้างข้อมูลแล้ว', 'ok');
+    });
     $$('p5drop').addEventListener('click', () => $$('p5file').click());
     $$('p5drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $$('p5file').click(); } });
     $$('p5file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f); });
