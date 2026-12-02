@@ -620,8 +620,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.1';
+const APP_VERSION = '34.2';
 const CHANGELOG = [
+  ['34.2', '2026-12-02', 'โปรแกรม 5: เพิ่มคอลัมน์ Symptom เป็นคอลัมน์แรก (เว้นว่างหากไฟล์ไม่มี) และปุ่มคัดลอกหน้า "แจ้งทีมพื้นที่" ขึ้นต้นด้วยข้อความ "รบกวนตรวจสอบใบงานที่อยู่ในสถานะ Failed ครับ" เว้นบรรทัด ชื่อบริษัท แล้วข้อมูลงาน'],
   ['34.1', '2026-11-29', 'โปรแกรม 5: เพิ่มปุ่มสีแดง "ล้างข้อมูล" ที่แถบบน ล้างไฟล์ ข้อความที่วาง ตาราง และตัวกรองทั้งหมด'],
   ['34', '2026-11-29', 'เพิ่มโปรแกรม 5: ติดตามใบงาน Failed — อัปโหลดไฟล์ Excel/CSV แล้วแสดง 2 หน้า: (1) เก็บข้อมูลลงชีต 14 คอลัมน์ พร้อมปุ่มคัดลอก/ส่งออก (2) นำข้อมูลไปแจ้งทีมพื้นที่ จัดกลุ่มตาม Contract Team'],
   ['33.7', '2026-11-28', 'ทุกโปรแกรม: เพิ่มปุ่มลูกศร ↑ ลอยมุมขวาล่าง กดแล้วเลื่อนกลับขึ้นบนสุด (โผล่เมื่อเลื่อนลงมา)'],
@@ -3005,6 +3006,7 @@ const P5 = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // คอลัมน์ผลลัพธ์ตามลำดับที่ผู้ใช้กำหนด (copy ไปวางชีตได้ทันที)
   const COLS = [
+    { k: 'symptom', th: 'Symptom', syn: ['symptom', 'อาการ'] },
     { k: 'req', th: 'Siebel Request No.', syn: ['siebelrequestno', 'requestno', 'requestnumber'] },
     { k: 'acc', th: 'Access Number', syn: ['accessnumber', 'accessno'] },
     { k: 'cust', th: 'Customer Name', syn: ['customername', 'ชื่อลูกค้า'] },
@@ -3062,11 +3064,14 @@ const P5 = (() => {
     const rows = list.map(r => '<tr data-n="' + r.n + '" class="' + (lastCopied === 'all' || lastCopied === r.n ? 'copied' : '') + '"><td>' + r.n + '</td>' + COLS.map(c => '<td>' + esc(r.f[c.k]) + '</td>').join('') + '<td><button class="btn small" data-p5="row" data-n="' + r.n + '">' + (lastCopied === 'all' || lastCopied === r.n ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></td></tr>').join('');
     return '<div class="tools"><button class="btn small" data-p5="allhead">คัดลอกทั้งหมดพร้อมหัวตาราง</button><span class="muted" style="font-size:12px">คัดลอกแล้วกด Ctrl+V ในชีต Excel ได้ทันที (คั่นด้วย Tab ตามลำดับคอลัมน์ข้างล่าง) · ช่องที่ไม่มีข้อมูลในไฟล์ถูกเว้นว่างไว้ ไม่เดาข้อมูล</span></div><div class="tscroll"><table class="data" id="p5tbl"><thead>' + th + '</thead><tbody>' + (rows || '<tr><td colspan="' + (COLS.length + 2) + '" class="muted">ไม่พบใบงานตามเงื่อนไข</td></tr>') + '</tbody></table></div>';
   }
-  const teamText = (team, rows) => 'ทีม ' + (team || '(ไม่มีทีม)') + '\n' + rows.map(r => [r.f.acc, r.f.req, r.f.plan, r.f.reason].filter(Boolean).join(' | ')).join('\n');
-  function teamGroups(list) { const g = {}; list.forEach(r => { (g[r.f.team || ''] = g[r.f.team || ''] || []).push(r); }); return Object.keys(g).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'th')).map(t => ({ team: t, rows: g[t], text: teamText(t, g[t]) })); }
+  const NHEAD = 'รบกวนตรวจสอบใบงานที่อยู่ในสถานะ Failed ครับ';
+  const coName = t => { const i = String(t || '').lastIndexOf(' - '); return t ? (i >= 0 ? t.slice(i + 3).trim() : t) : '(ไม่มีทีม)'; };
+  const bodyText = (team, rows) => coName(team) + '\n' + rows.map(r => [r.f.acc, r.f.req, r.f.plan, r.f.reason].filter(Boolean).join(' | ')).join('\n');
+  const teamText = (team, rows) => NHEAD + '\n\n' + bodyText(team, rows);
+  function teamGroups(list) { const g = {}; list.forEach(r => { (g[r.f.team || ''] = g[r.f.team || ''] || []).push(r); }); return Object.keys(g).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'th')).map(t => ({ team: t, rows: g[t], text: teamText(t, g[t]), body: bodyText(t, g[t]) })); }
   function viewNotify(list) {
     const gs = teamGroups(list);
-    let o = '<div class="banner warn" style="margin-bottom:10px">รูปแบบข้อความแจ้งทีมพื้นที่เป็นแบบเริ่มต้นชั่วคราว (Access Number | Request No. | Plan Arrival Time | Fail Reason) — จะปรับให้ตรงตัวอย่างที่คุณส่งให้</div><div class="tools"><button class="btn small primary" data-p5="notifyAll">คัดลอกทั้งหมด (' + list.length + ' ใบงาน)</button></div>';
+    let o = '<div class="banner warn" style="margin-bottom:10px">ข้อมูลงานแต่ละบรรทัดเป็นรูปแบบเริ่มต้นชั่วคราว (Access Number | Request No. | Plan Arrival Time | Fail Reason) — จะปรับให้ตรงตัวอย่างที่คุณส่งให้</div><div class="tools"><button class="btn small primary" data-p5="notifyAll">คัดลอกทั้งหมด (' + list.length + ' ใบงาน)</button></div>';
     return o + (gs.map((x, i) => '<div class="job ' + (lastCopied === 't' + i || lastCopied === 'all' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(x.team || '(ไม่มีทีม)') + '</b><span class="muted">' + x.rows.length + ' งาน</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="team" data-i="' + i + '">' + (lastCopied === 't' + i || lastCopied === 'all' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(x.text) + '</pre></div></div>').join('') || '<p class="muted">ไม่พบใบงานตามเงื่อนไข</p>');
   }
   function render() {
@@ -3116,7 +3121,7 @@ const P5 = (() => {
       else if (a === 'all') { if (list.length && await copy(list.map(r => r.line).join('\n'))) { lastCopied = 'all'; render(); } }
       else if (a === 'allhead') { if (list.length && await copy(HEAD + '\n' + list.map(r => r.line).join('\n'))) { lastCopied = 'all'; render(); } }
       else if (a === 'team') { const gs = teamGroups(list), g = gs[+b.dataset.i]; if (g && await copy(g.text)) { lastCopied = 't' + b.dataset.i; render(); } }
-      else if (a === 'notifyAll') { const gs = teamGroups(list); if (gs.length && await copy(gs.map(g => g.text).join('\n\n'))) { lastCopied = 'all'; render(); } }
+      else if (a === 'notifyAll') { const gs = teamGroups(list); if (gs.length && await copy(NHEAD + '\n\n' + gs.map(g => g.body).join('\n\n'))) { lastCopied = 'all'; render(); } }
     });
   }
   return { init };
