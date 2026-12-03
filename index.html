@@ -633,8 +633,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.10';
+const APP_VERSION = '34.11';
 const CHANGELOG = [
+  ['34.11', '2026-12-03', 'โปรแกรม 5 หน้า 3: จับคู่ Create Date กับไฟล์ที่อัปโหลดด้วย Request No. (ไม่สนตัวพิมพ์/ขีด) แล้วสำรองด้วย Access Number · แถบเตือนบอกสาเหตุและรายการที่ไม่พบ'],
   ['34.10', '2026-12-03', 'โปรแกรม 5 หน้า 3: ข้อมูลที่วางไม่มีหัวตาราง ถ้ามีวันเวลา 2 ตัวขึ้นไป ให้ใช้ตัวที่ 2 เป็น Plan Arrival Time (ตัวแรกคือเวลาที่ ตก Fail ไม่นำมาใช้)'],
   ['34.9', '2026-12-03', 'โปรแกรม 5 หน้า 3: Plan Arrival Time ใช้ค่าจากไฟล์ที่อัปโหลดตาม Request No. (ไม่พบจึงใช้ค่าที่วาง) · ถ้าข้อมูลที่วางมีหัวตาราง จับคอลัมน์ตามชื่อหัว ไม่ใช้ตำแหน่ง'],
   ['34.8', '2026-12-03', 'โปรแกรม 5 หน้า 3: Plan Arrival Time แสดงตามค่าที่วางมา (เช่น 03-12-26 09:00) ไม่แปลงรูปแบบ'],
@@ -3104,6 +3105,12 @@ const P5 = (() => {
     return y + '-' + p(m[2]) + '-' + p(m[1]) + (m[4] != null ? ' ' + p(m[4]) + ':' + m[5] + ':' + p(m[6] || 0) : '');
   }
   const toSheetDT = v => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(v || '')); return m ? m[3] + '-' + m[2] + '-' + m[1].slice(2) + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : String(v || ''); };
+  const kn = v => String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9฀-๿]+/g, '');
+  function findRec(f) { // จับคู่กับไฟล์ที่อัปโหลด: Request No. ก่อน (ไม่สนตัวพิมพ์/ขีด/ช่องว่าง) แล้วจึง Access Number ถ้าพบเพียงใบเดียว
+    const rk = kn(f.req), ak = kn(f.acc); let r = rk ? recs.find(x => kn(x.f.req) === rk) : null;
+    if (!r && ak) { const m = recs.filter(x => kn(x.f.acc) === ak); if (m.length === 1) r = m[0]; }
+    return r || null;
+  }
   function repJobs() {
     const out = []; let idx = null; // idx: จับคอลัมน์ตามหัวตาราง ถ้าข้อมูลที่วางมีหัวตาราง
     repText.replace(/\r/g, '').split('\n').forEach(l => {
@@ -3113,7 +3120,7 @@ const P5 = (() => {
       if (!idx) { // ไม่มีหัวตาราง: Plan Arrival Time คือวันเวลาตัวที่ 2 ของแถว (ตัวแรกคือเวลาที่ ตก Fail) ถ้ามีวันเวลา 2 ตัวขึ้นไป
         const dts = c.filter(x => /^\d{1,2}-\d{1,2}-\d{2,4}\s+\d{1,2}:\d{2}/.test(x)); if (dts.length >= 2) f.plan = dts[1];
       }
-      const plan = fmtDT(f.plan), rec = recs.find(r => r.f.req && r.f.req === f.req), create = rec ? fmtDT(rec.f.create) : '', planOut = rec && rec.f.plan ? toSheetDT(rec.f.plan) : f.plan, hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
+      const plan = fmtDT(f.plan), rec = findRec(f), create = rec ? fmtDT(rec.f.create) : '', planOut = rec && rec.f.plan ? toSheetDT(rec.f.plan) : f.plan, hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
       const lines = ['Siebel Request No.' + f.req, 'FibreNet ID ' + f.acc, f.symptom, 'Create Date ' + create, 'Plan Arrival Time ' + planOut, f.team];
       if (hist) lines.push(hist);
       out.push({ f, text: lines.join('\n'), hasCreate: !!create });
@@ -3122,8 +3129,8 @@ const P5 = (() => {
   }
   function repOut() {
     const js = repJobs(); if (!js.length) return '<p class="muted">วางข้อมูลในกล่องด้านบน แล้วระบบจะจัดข้อความให้ที่นี่</p>';
-    const miss = js.filter(j => !j.hasCreate).length;
-    return (miss ? '<div class="banner warn" style="margin-top:10px">' + miss + ' ใบงานไม่มี Create Date — ไม่พบ Request No. นี้ในไฟล์ที่อัปโหลด (หรือไฟล์ไม่มีคอลัมน์ Create Time) จึงเว้นว่างไว้</div>' : '') + '<div class="tools"><button class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted" style="font-size:12px">แต่ละใบงานคั่นด้วยบรรทัดว่าง · ปุ่มในแต่ละชุดคัดลอกเฉพาะใบงานนั้น</span></div>' +
+    const missJ = js.filter(j => !j.hasCreate), miss = missJ.length, why = !recs.length ? 'ยังไม่ได้อัปโหลดไฟล์ในข้อ ①' : (map.create == null || map.create < 0) ? 'ไฟล์ไม่มีคอลัมน์ Create Time (เลือกคอลัมน์ในข้อ ② ได้)' : 'ไม่พบ Request No. / Access Number นี้ในไฟล์ หรือช่อง Create Time ของแถวนั้นว่าง';
+    return (miss ? '<div class="banner warn" style="margin-top:10px">' + miss + ' ใบงานไม่มี Create Date — ' + why + ' จึงเว้นว่างไว้: ' + esc(missJ.map(j => j.f.req || j.f.acc).join(', ')) + '</div>' : '') + '<div class="tools"><button class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted" style="font-size:12px">แต่ละใบงานคั่นด้วยบรรทัดว่าง · ปุ่มในแต่ละชุดคัดลอกเฉพาะใบงานนั้น</span></div>' +
       js.map((j, i) => '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted">' + esc(j.f.acc) + '</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(j.text) + '</pre></div></div>').join('');
   }
   function viewReport() {
