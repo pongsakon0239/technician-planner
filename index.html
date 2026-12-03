@@ -290,6 +290,19 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 .totop:hover{background:var(--ink);color:var(--panel)} .totop:focus-visible{outline:3px solid #2563eb;outline-offset:2px} .totop[hidden]{display:none}
 
 .p5 tr.copied td{background:color-mix(in srgb,#facc15 38%,var(--panel));box-shadow:inset 0 0 0 1px #eab308} .p5 tr.copied td:first-child{box-shadow:inset 4px 0 0 #eab308} .p5 .job.copied{background:color-mix(in srgb,#facc15 30%,var(--panel));border-color:#eab308;box-shadow:inset 5px 0 0 #eab308} #p5tbl td,#p5tbl th{white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+
+.p5 .repgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+@media(max-width:820px){.p5 .repgrid{grid-template-columns:minmax(0,1fr)}}
+.p5 .repcard{background:var(--panel);border:1px solid var(--line-strong);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.p5 .repcard.copied{background:#fef9c3;border-color:#eab308}
+.p5 .repcard header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.p5 .repno{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.p5 .reptitle{font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.p5 .repcard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:13px}
+.p5 .repcard dt{color:var(--muted)}
+.p5 .repcard dd{margin:0;overflow-wrap:anywhere}
+.p5 .repteam{font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line-strong);align-self:flex-start;overflow-wrap:anywhere}
+.p5 .rephist{font-size:13px;border-left:3px solid var(--line-strong);padding-left:10px;overflow-wrap:anywhere}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -620,8 +633,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.4';
+const APP_VERSION = '34.5';
 const CHANGELOG = [
+  ['34.5', '2026-12-03', 'โปรแกรม 5 หน้า 3: แสดงแต่ละใบงานเป็นกล่อง เรียง 2 กล่องต่อแถว จัดชื่อ/ค่าให้อ่านง่าย (ข้อความที่คัดลอกยังเหมือนเดิม)'],
   ['34.4', '2026-12-03', 'โปรแกรม 5: Fail Reason และเวลาที่ ตก Fail เว้นว่างไว้ไม่ดึงจากไฟล์ · เพิ่มหน้า 3 "นำข้อมูลทำรีพอทหัวหน้า" วางแถวที่กรอกเสร็จแล้ว จัดเป็นข้อความรายงาน คัดลอกแยกชุดหรือรวม'],
   ['34.3', '2026-12-03', 'โปรแกรม 5: คอลัมน์ Symptom ดึงจากคอลัมน์ Title ในไฟล์ที่อัปโหลด'],
   ['34.2', '2026-12-02', 'โปรแกรม 5: เพิ่มคอลัมน์ Symptom เป็นคอลัมน์แรก (เว้นว่างหากไฟล์ไม่มี) และปุ่มคัดลอกหน้า "แจ้งทีมพื้นที่" ขึ้นต้นด้วยข้อความ "รบกวนตรวจสอบใบงานที่อยู่ในสถานะ Failed ครับ" เว้นบรรทัด ชื่อบริษัท แล้วข้อมูลงาน'],
@@ -3099,7 +3113,10 @@ const P5 = (() => {
   function repOut() {
     const js = repJobs(); if (!js.length) return '<p class="muted">วางข้อมูลในกล่องด้านบน แล้วระบบจะจัดข้อความให้ที่นี่</p>';
     return '<div class="tools"><button class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted" style="font-size:12px">แต่ละใบงานคั่นด้วยบรรทัดว่าง · ปุ่มในแต่ละชุดคัดลอกเฉพาะใบงานนั้น</span></div>' +
-      js.map((j, i) => '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted">' + esc(j.f.acc) + '</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(j.text) + '</pre></div></div>').join('');
+      '<div class="repgrid">' + js.map((j, i) => { const done = lastCopied === 'r' + i || lastCopied === 'rall', F = j.f, v = x => x ? esc(x) : '<span class="muted">—</span>', plan = fmtDT(F.plan), hist = [fmtDT(F.failTime), F.reason].filter(Boolean).join(' ');
+        return '<article class="repcard ' + (done ? 'copied' : '') + '"><header><span class="repno">' + esc(F.req || '(ไม่มี Request No.)') + '</span><button class="btn small primary" data-p5="rep" data-i="' + i + '">' + (done ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header>' +
+          '<div class="reptitle">' + v(F.symptom) + '</div><dl><dt>FibreNet ID</dt><dd>' + v(F.acc) + '</dd><dt>Create Date</dt><dd>' + v('') + '</dd><dt>Appointment Date</dt><dd>' + v(plan.slice(0, 10)) + '</dd><dt>Appointment Timeslot</dt><dd>' + v('') + '</dd></dl>' +
+          '<div class="repteam">' + v(F.team) + '</div>' + (hist ? '<div class="rephist">' + esc(hist) + '</div>' : '') + '</article>'; }).join('') + '</div>';
   }
   function viewReport() {
     return '<div class="banner warn" style="margin-bottom:10px">รูปแบบรายงานเป็นแบบเริ่มต้นตามตัวอย่าง: Create Date และ Appointment Timeslot เว้นว่างไว้ให้เติมเอง (ไม่มีในข้อมูลที่วาง) · Appointment Date ได้จาก Plan Arrival Time · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
