@@ -633,8 +633,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.6';
+const APP_VERSION = '34.7';
 const CHANGELOG = [
+  ['34.7', '2026-12-03', 'โปรแกรม 5 หน้า 3: Create Date ดึงจาก Create Time ในไฟล์ (จับคู่ด้วย Request No.) · แทน Appointment Date/Timeslot ด้วยบรรทัดเดียว Plan Arrival Time รูปแบบ yyyy-mm-dd hh:mm:ss'],
   ['34.6', '2026-12-03', 'โปรแกรม 5 หน้า 3: กลับไปใช้รูปแบบแสดงผลเดิม (กล่องข้อความทีละใบงานเรียงลงมา)'],
   ['34.5', '2026-12-03', 'โปรแกรม 5 หน้า 3: แสดงแต่ละใบงานเป็นกล่อง เรียง 2 กล่องต่อแถว จัดชื่อ/ค่าให้อ่านง่าย (ข้อความที่คัดลอกยังเหมือนเดิม)'],
   ['34.4', '2026-12-03', 'โปรแกรม 5: Fail Reason และเวลาที่ ตก Fail เว้นว่างไว้ไม่ดึงจากไฟล์ · เพิ่มหน้า 3 "นำข้อมูลทำรีพอทหัวหน้า" วางแถวที่กรอกเสร็จแล้ว จัดเป็นข้อความรายงาน คัดลอกแยกชุดหรือรวม'],
@@ -3040,14 +3041,15 @@ const P5 = (() => {
     { k: 'remark', th: 'Remark', syn: ['remark', 'หมายเหตุ'] }
   ];
   const STAT = { k: 'status', th: 'Task Status (ใช้กรอง Failed)', syn: ['taskstatus'] };
-  const ALL = COLS.concat([STAT]);
+  const CREATE = { k: 'create', th: 'Create Time (ใช้ในหน้า 3 เท่านั้น)', syn: ['createtime', 'createdate'] };
+  const ALL = COLS.concat([STAT, CREATE]);
   let raw = [], hasHdr = false, map = {}, srcName = '', recs = [], view = 1, lastCopied = null, repText = ''; // lastCopied: n | 'all'
   const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9฀-๿]+/g, '');
   function autoMap(rows) { const hdr = (rows[0] || []).map(norm), m = {}; let hits = 0; ALL.forEach(f => { const i = hdr.findIndex(x => x && f.syn.includes(x)); if (i >= 0) { m[f.k] = i; hits++; } }); return { m, hits }; }
   function serialToStr(v) { const d = new Date(Math.round((v - 25569) * 86400) * 1000), p = n => String(n).padStart(2, '0'); return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()); }
   function cell(row, k) {
     const i = map[k]; if (i == null || i < 0) return ''; const v = row[i]; if (v == null || v === '') return '';
-    if (typeof v === 'number') return (['plan', 'failTime', 'assign'].includes(k) && v > 25569 && v < 90000) ? serialToStr(v) : String(v);
+    if (typeof v === 'number') return (['plan', 'failTime', 'assign', 'create'].includes(k) && v > 25569 && v < 90000) ? serialToStr(v) : String(v);
     if (v instanceof Date) return serialToStr(v.getTime() / 86400000 + 25569);
     return String(v).replace(/\s*[\r\n\t]+\s*/g, ' ').trim();
   }
@@ -3104,20 +3106,21 @@ const P5 = (() => {
       if (!l.trim()) return; const c = l.split('\t').map(x => x.trim()); if (c.length < 2) return;
       if (/siebel|request/i.test(c[1]) && /symptom/i.test(c[0] || 'symptom')) return; // แถวหัวตาราง
       const f = {}; COLS.forEach((x, i) => { f[x.k] = c[i] || ''; });
-      const plan = fmtDT(f.plan), hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
-      const lines = ['Siebel Request No.' + f.req, 'FibreNet ID ' + f.acc, f.symptom, 'Create Date ', 'Appointment Date ' + plan.slice(0, 10), 'Appointment Timeslot ', f.team];
+      const plan = fmtDT(f.plan), rec = recs.find(r => r.f.req && r.f.req === f.req), create = rec ? fmtDT(rec.f.create) : '', hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
+      const lines = ['Siebel Request No.' + f.req, 'FibreNet ID ' + f.acc, f.symptom, 'Create Date ' + create, 'Plan Arrival Time ' + plan, f.team];
       if (hist) lines.push(hist);
-      out.push({ f, text: lines.join('\n') });
+      out.push({ f, text: lines.join('\n'), hasCreate: !!create });
     });
     return out;
   }
   function repOut() {
     const js = repJobs(); if (!js.length) return '<p class="muted">วางข้อมูลในกล่องด้านบน แล้วระบบจะจัดข้อความให้ที่นี่</p>';
-    return '<div class="tools"><button class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted" style="font-size:12px">แต่ละใบงานคั่นด้วยบรรทัดว่าง · ปุ่มในแต่ละชุดคัดลอกเฉพาะใบงานนั้น</span></div>' +
+    const miss = js.filter(j => !j.hasCreate).length;
+    return (miss ? '<div class="banner warn" style="margin-top:10px">' + miss + ' ใบงานไม่มี Create Date — ไม่พบ Request No. นี้ในไฟล์ที่อัปโหลด (หรือไฟล์ไม่มีคอลัมน์ Create Time) จึงเว้นว่างไว้</div>' : '') + '<div class="tools"><button class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted" style="font-size:12px">แต่ละใบงานคั่นด้วยบรรทัดว่าง · ปุ่มในแต่ละชุดคัดลอกเฉพาะใบงานนั้น</span></div>' +
       js.map((j, i) => '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted">' + esc(j.f.acc) + '</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(j.text) + '</pre></div></div>').join('');
   }
   function viewReport() {
-    return '<div class="banner warn" style="margin-bottom:10px">รูปแบบรายงานเป็นแบบเริ่มต้นตามตัวอย่าง: Create Date และ Appointment Timeslot เว้นว่างไว้ให้เติมเอง (ไม่มีในข้อมูลที่วาง) · Appointment Date ได้จาก Plan Arrival Time · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
+    return '<div class="banner warn" style="margin-bottom:10px">Create Date ดึงจากคอลัมน์ Create Time ของไฟล์ที่อัปโหลด โดยจับคู่ด้วย Request No. (ต้องอัปโหลดไฟล์ดิบไว้ในข้อ ① ก่อน) · Plan Arrival Time แสดงเป็น yyyy-mm-dd hh:mm:ss · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
       '<textarea id="p5rep" placeholder="วางแถวที่กรอกเสร็จแล้วจากชีต Excel (คั่นด้วย Tab ตามลำดับคอลัมน์หน้า 1 · จะมีหัวตารางหรือไม่ก็ได้)" style="width:100%;min-height:130px">' + esc(repText) + '</textarea><div id="p5repOut">' + repOut() + '</div>';
   }
   function render() {
