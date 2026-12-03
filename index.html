@@ -465,8 +465,8 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
   <section class="panel" id="p5mapPanel" hidden><details><summary style="cursor:pointer;font-weight:700">② ตรวจสอบการจับคู่คอลัมน์ <span class="muted" style="font-weight:400">(กดเพื่อดู/ปรับ — ช่องที่ไม่มีข้อมูลในไฟล์จะเว้นว่าง)</span></summary>
     <label style="display:flex;gap:6px;align-items:center;margin:10px 0;font-size:13px"><input type="checkbox" id="p5hdr"> แถวแรกเป็นหัวตาราง (ไม่นับเป็นใบงาน)</label>
     <div class="maps" id="p5maps"></div></details></section>
-  <section id="p5out" hidden>
-    <div class="tools" role="tablist" aria-label="เลือกหน้าแสดงผล"><button class="btn primary" id="p5v1" role="tab" data-p5v="1">1 · เก็บข้อมูลลงชีต</button><button class="btn" id="p5v2" role="tab" data-p5v="2">2 · นำข้อมูลไปแจ้งทีมพื้นที่</button><span class="grow" style="flex:1"></span>
+  <section id="p5out">
+    <div class="tools" role="tablist" aria-label="เลือกหน้าแสดงผล"><button class="btn primary" id="p5v1" role="tab" data-p5v="1">1 · เก็บข้อมูลลงชีต</button><button class="btn" id="p5v2" role="tab" data-p5v="2">2 · นำข้อมูลไปแจ้งทีมพื้นที่</button><button class="btn" id="p5v3" role="tab" data-p5v="3">3 · นำข้อมูลทำรีพอทหัวหน้า</button><span class="grow" style="flex:1"></span>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="p5only" checked> เฉพาะ Task Status = Failed</label></div>
     <div class="tools"><input type="search" id="p5q" placeholder="ค้นหา Access Number / Request No. / ลูกค้า" style="min-width:260px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink)"><label class="muted" style="font-size:13px">ทีม <select id="p5team"></select></label></div>
     <div id="p5body"></div>
@@ -620,8 +620,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.3';
+const APP_VERSION = '34.4';
 const CHANGELOG = [
+  ['34.4', '2026-12-03', 'โปรแกรม 5: Fail Reason และเวลาที่ ตก Fail เว้นว่างไว้ไม่ดึงจากไฟล์ · เพิ่มหน้า 3 "นำข้อมูลทำรีพอทหัวหน้า" วางแถวที่กรอกเสร็จแล้ว จัดเป็นข้อความรายงาน คัดลอกแยกชุดหรือรวม'],
   ['34.3', '2026-12-03', 'โปรแกรม 5: คอลัมน์ Symptom ดึงจากคอลัมน์ Title ในไฟล์ที่อัปโหลด'],
   ['34.2', '2026-12-02', 'โปรแกรม 5: เพิ่มคอลัมน์ Symptom เป็นคอลัมน์แรก (เว้นว่างหากไฟล์ไม่มี) และปุ่มคัดลอกหน้า "แจ้งทีมพื้นที่" ขึ้นต้นด้วยข้อความ "รบกวนตรวจสอบใบงานที่อยู่ในสถานะ Failed ครับ" เว้นบรรทัด ชื่อบริษัท แล้วข้อมูลงาน'],
   ['34.1', '2026-11-29', 'โปรแกรม 5: เพิ่มปุ่มสีแดง "ล้างข้อมูล" ที่แถบบน ล้างไฟล์ ข้อความที่วาง ตาราง และตัวกรองทั้งหมด'],
@@ -3014,8 +3015,8 @@ const P5 = (() => {
     { k: 'team', th: 'Contract Team', syn: ['contractteam', 'team', 'ทีม'] },
     { k: 'region', th: 'Region', syn: ['region'] },
     { k: 'owner', th: 'Product Owner', syn: ['productowner'] },
-    { k: 'reason', th: 'Fail Reason', syn: ['failreason', 'failedreason', 'rejectreason'] },
-    { k: 'failTime', th: 'เวลาที่ ตก Fail', syn: ['เวลาที่ตกfail', 'เวลาตกfail', 'failtime', 'failedtime'] },
+    { k: 'reason', th: 'Fail Reason', syn: [] },
+    { k: 'failTime', th: 'เวลาที่ ตก Fail', syn: [] },
     { k: 'plan', th: 'Plan Arrival Time', syn: ['planarrivaltime', 'planarrival'] },
     { k: 'assign', th: 'Assign Technician Time', syn: ['assigntechniciantime', 'assigntime'] },
     { k: 'd1', th: 'Diff Time(K-J)', syn: ['difftimekj'] },
@@ -3025,7 +3026,7 @@ const P5 = (() => {
   ];
   const STAT = { k: 'status', th: 'Task Status (ใช้กรอง Failed)', syn: ['taskstatus'] };
   const ALL = COLS.concat([STAT]);
-  let raw = [], hasHdr = false, map = {}, srcName = '', recs = [], view = 1, lastCopied = null; // lastCopied: n | 'all'
+  let raw = [], hasHdr = false, map = {}, srcName = '', recs = [], view = 1, lastCopied = null, repText = ''; // lastCopied: n | 'all'
   const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9฀-๿]+/g, '');
   function autoMap(rows) { const hdr = (rows[0] || []).map(norm), m = {}; let hits = 0; ALL.forEach(f => { const i = hdr.findIndex(x => x && f.syn.includes(x)); if (i >= 0) { m[f.k] = i; hits++; } }); return { m, hits }; }
   function serialToStr(v) { const d = new Date(Math.round((v - 25569) * 86400) * 1000), p = n => String(n).padStart(2, '0'); return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()); }
@@ -3075,13 +3076,43 @@ const P5 = (() => {
     let o = '<div class="banner warn" style="margin-bottom:10px">ข้อมูลงานแต่ละบรรทัดเป็นรูปแบบเริ่มต้นชั่วคราว (Access Number | Request No. | Plan Arrival Time | Fail Reason) — จะปรับให้ตรงตัวอย่างที่คุณส่งให้</div><div class="tools"><button class="btn small primary" data-p5="notifyAll">คัดลอกทั้งหมด (' + list.length + ' ใบงาน)</button></div>';
     return o + (gs.map((x, i) => '<div class="job ' + (lastCopied === 't' + i || lastCopied === 'all' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(x.team || '(ไม่มีทีม)') + '</b><span class="muted">' + x.rows.length + ' งาน</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="team" data-i="' + i + '">' + (lastCopied === 't' + i || lastCopied === 'all' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(x.text) + '</pre></div></div>').join('') || '<p class="muted">ไม่พบใบงานตามเงื่อนไข</p>');
   }
+  // หน้า 3: รีพอทหัวหน้า — วางแถวที่กรอกเสร็จแล้วจากชีต (คั่น Tab ตามลำดับคอลัมน์หน้า 1) แล้วจัดเป็นข้อความรายงาน
+  function fmtDT(v) {
+    v = String(v || '').trim(); if (!v) return '';
+    let m = /^(\d{1,2})-(\d{1,2})-(\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(v), p = n => String(n).padStart(2, '0');
+    if (!m) return v; let y = +m[3]; if (y < 100) y += 2000;
+    return y + '-' + p(m[2]) + '-' + p(m[1]) + (m[4] != null ? ' ' + p(m[4]) + ':' + m[5] + ':' + p(m[6] || 0) : '');
+  }
+  function repJobs() {
+    const out = [];
+    repText.replace(/\r/g, '').split('\n').forEach(l => {
+      if (!l.trim()) return; const c = l.split('\t').map(x => x.trim()); if (c.length < 2) return;
+      if (/siebel|request/i.test(c[1]) && /symptom/i.test(c[0] || 'symptom')) return; // แถวหัวตาราง
+      const f = {}; COLS.forEach((x, i) => { f[x.k] = c[i] || ''; });
+      const plan = fmtDT(f.plan), hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
+      const lines = ['Siebel Request No.' + f.req, 'FibreNet ID ' + f.acc, f.symptom, 'Create Date ', 'Appointment Date ' + plan.slice(0, 10), 'Appointment Timeslot ', f.team];
+      if (hist) lines.push(hist);
+      out.push({ f, text: lines.join('\n') });
+    });
+    return out;
+  }
+  function repOut() {
+    const js = repJobs(); if (!js.length) return '<p class="muted">วางข้อมูลในกล่องด้านบน แล้วระบบจะจัดข้อความให้ที่นี่</p>';
+    return '<div class="tools"><button class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted" style="font-size:12px">แต่ละใบงานคั่นด้วยบรรทัดว่าง · ปุ่มในแต่ละชุดคัดลอกเฉพาะใบงานนั้น</span></div>' +
+      js.map((j, i) => '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted">' + esc(j.f.acc) + '</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(j.text) + '</pre></div></div>').join('');
+  }
+  function viewReport() {
+    return '<div class="banner warn" style="margin-bottom:10px">รูปแบบรายงานเป็นแบบเริ่มต้นตามตัวอย่าง: Create Date และ Appointment Timeslot เว้นว่างไว้ให้เติมเอง (ไม่มีในข้อมูลที่วาง) · Appointment Date ได้จาก Plan Arrival Time · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
+      '<textarea id="p5rep" placeholder="วางแถวที่กรอกเสร็จแล้วจากชีต Excel (คั่นด้วย Tab ตามลำดับคอลัมน์หน้า 1 · จะมีหัวตารางหรือไม่ก็ได้)" style="width:100%;min-height:130px">' + esc(repText) + '</textarea><div id="p5repOut">' + repOut() + '</div>';
+  }
   function render() {
     teamList(); const list = visible(), nf = recs.filter(r => r.failed).length;
-    $$('p5out').hidden = !recs.length;
+    $$('p5out').hidden = false;
     $$('p5count').textContent = recs.length ? (hasStatus() ? 'Failed ' + nf + ' จาก ' + recs.length + ' ใบงาน' : recs.length + ' ใบงาน') + (srcName ? ' · ' + srcName : '') : '';
+    $$('p5v3').classList.toggle('primary', view === 3); $$('p5v3').setAttribute('aria-selected', view === 3); [$$('p5q').parentElement, $$('p5only').parentElement].forEach(e => { e.style.display = view === 3 ? 'none' : ''; });
     $$('p5v1').classList.toggle('primary', view === 1); $$('p5v2').classList.toggle('primary', view === 2);
     $$('p5v1').setAttribute('aria-selected', view === 1); $$('p5v2').setAttribute('aria-selected', view === 2);
-    $$('p5body').innerHTML = view === 1 ? viewSheet(list) : viewNotify(list);
+    $$('p5body').innerHTML = view === 1 ? viewSheet(list) : view === 2 ? viewNotify(list) : viewReport();
   }
   function refresh() { build(); renderMap(); lastCopied = null; render(); }
   function setRaw(rows, name) {
@@ -3102,9 +3133,10 @@ const P5 = (() => {
     $$('p5clear').addEventListener('click', () => {
       raw = []; recs = []; map = {}; hasHdr = false; srcName = ''; lastCopied = null; view = 1;
       $$('p5paste').value = ''; $$('p5q').value = ''; $$('p5team').innerHTML = ''; $$('p5only').checked = true; $$('p5fileinfo').textContent = '';
-      $$('p5maps').innerHTML = ''; $$('p5mapPanel').hidden = true; $$('p5body').innerHTML = ''; $$('p5out').hidden = true; $$('p5count').textContent = '';
+      $$('p5maps').innerHTML = ''; $$('p5mapPanel').hidden = true; $$('p5body').innerHTML = ''; $$('p5count').textContent = ''; repText = ''; render();
       toast('ล้างข้อมูลแล้ว', 'ok');
     });
+    render();
     $$('p5drop').addEventListener('click', () => $$('p5file').click());
     $$('p5drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $$('p5file').click(); } });
     $$('p5file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f); });
@@ -3116,12 +3148,15 @@ const P5 = (() => {
     $$('p5maps').addEventListener('change', e => { const k = e.target.dataset.p5map; if (!k) return; map[k] = +e.target.value; build(); lastCopied = null; render(); });
     ['p5q'].forEach(id => $$(id).addEventListener('input', () => { lastCopied = null; render(); })); ['p5only', 'p5team'].forEach(id => $$(id).addEventListener('change', () => { lastCopied = null; render(); }));
     document.querySelectorAll('[data-p5v]').forEach(b => b.addEventListener('click', () => { view = +b.dataset.p5v; lastCopied = null; render(); }));
+    $$('p5body').addEventListener('input', e => { if (e.target.id === 'p5rep') { repText = e.target.value; lastCopied = null; $$('p5repOut').innerHTML = repOut(); } });
     $$('p5body').addEventListener('click', async e => {
       const b = e.target.closest('[data-p5]'); if (!b) return; const a = b.dataset.p5, list = visible();
       if (a === 'row') { const r = recs.find(x => x.n === +b.dataset.n); if (r && await copy(r.line)) { lastCopied = r.n; render(); } }
       else if (a === 'all') { if (list.length && await copy(list.map(r => r.line).join('\n'))) { lastCopied = 'all'; render(); } }
       else if (a === 'allhead') { if (list.length && await copy(HEAD + '\n' + list.map(r => r.line).join('\n'))) { lastCopied = 'all'; render(); } }
       else if (a === 'team') { const gs = teamGroups(list), g = gs[+b.dataset.i]; if (g && await copy(g.text)) { lastCopied = 't' + b.dataset.i; render(); } }
+      else if (a === 'rep') { const j = repJobs()[+b.dataset.i]; if (j && await copy(j.text)) { lastCopied = 'r' + b.dataset.i; render(); } }
+      else if (a === 'repAll') { const js = repJobs(); if (js.length && await copy(js.map(j => j.text).join('\n\n'))) { lastCopied = 'rall'; render(); } }
       else if (a === 'notifyAll') { const gs = teamGroups(list); if (gs.length && await copy(NHEAD + '\n\n' + gs.map(g => g.body).join('\n\n'))) { lastCopied = 'all'; render(); } }
     });
   }
