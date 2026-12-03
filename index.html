@@ -633,8 +633,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.8';
+const APP_VERSION = '34.9';
 const CHANGELOG = [
+  ['34.9', '2026-12-03', 'โปรแกรม 5 หน้า 3: Plan Arrival Time ใช้ค่าจากไฟล์ที่อัปโหลดตาม Request No. (ไม่พบจึงใช้ค่าที่วาง) · ถ้าข้อมูลที่วางมีหัวตาราง จับคอลัมน์ตามชื่อหัว ไม่ใช้ตำแหน่ง'],
   ['34.8', '2026-12-03', 'โปรแกรม 5 หน้า 3: Plan Arrival Time แสดงตามค่าที่วางมา (เช่น 03-12-26 09:00) ไม่แปลงรูปแบบ'],
   ['34.7', '2026-12-03', 'โปรแกรม 5 หน้า 3: Create Date ดึงจาก Create Time ในไฟล์ (จับคู่ด้วย Request No.) · แทน Appointment Date/Timeslot ด้วยบรรทัดเดียว Plan Arrival Time รูปแบบ yyyy-mm-dd hh:mm:ss'],
   ['34.6', '2026-12-03', 'โปรแกรม 5 หน้า 3: กลับไปใช้รูปแบบแสดงผลเดิม (กล่องข้อความทีละใบงานเรียงลงมา)'],
@@ -3101,14 +3102,15 @@ const P5 = (() => {
     if (!m) return v; let y = +m[3]; if (y < 100) y += 2000;
     return y + '-' + p(m[2]) + '-' + p(m[1]) + (m[4] != null ? ' ' + p(m[4]) + ':' + m[5] + ':' + p(m[6] || 0) : '');
   }
+  const toSheetDT = v => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(v || '')); return m ? m[3] + '-' + m[2] + '-' + m[1].slice(2) + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : String(v || ''); };
   function repJobs() {
-    const out = [];
+    const out = []; let idx = null; // idx: จับคอลัมน์ตามหัวตาราง ถ้าข้อมูลที่วางมีหัวตาราง
     repText.replace(/\r/g, '').split('\n').forEach(l => {
       if (!l.trim()) return; const c = l.split('\t').map(x => x.trim()); if (c.length < 2) return;
-      if (/siebel|request/i.test(c[1]) && /symptom/i.test(c[0] || 'symptom')) return; // แถวหัวตาราง
-      const f = {}; COLS.forEach((x, i) => { f[x.k] = c[i] || ''; });
-      const plan = fmtDT(f.plan), rec = recs.find(r => r.f.req && r.f.req === f.req), create = rec ? fmtDT(rec.f.create) : '', hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
-      const lines = ['Siebel Request No.' + f.req, 'FibreNet ID ' + f.acc, f.symptom, 'Create Date ' + create, 'Plan Arrival Time ' + f.plan, f.team];
+      if (/siebel|request/i.test(c[1]) && /symptom/i.test(c[0] || 'symptom')) { const h = c.map(norm); idx = {}; COLS.forEach((x, i) => { const j = h.indexOf(norm(x.th)); idx[x.k] = j >= 0 ? j : i; }); return; } // แถวหัวตาราง
+      const f = {}; COLS.forEach((x, i) => { f[x.k] = c[idx ? idx[x.k] : i] || ''; });
+      const plan = fmtDT(f.plan), rec = recs.find(r => r.f.req && r.f.req === f.req), create = rec ? fmtDT(rec.f.create) : '', planOut = rec && rec.f.plan ? toSheetDT(rec.f.plan) : f.plan, hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
+      const lines = ['Siebel Request No.' + f.req, 'FibreNet ID ' + f.acc, f.symptom, 'Create Date ' + create, 'Plan Arrival Time ' + planOut, f.team];
       if (hist) lines.push(hist);
       out.push({ f, text: lines.join('\n'), hasCreate: !!create });
     });
@@ -3121,7 +3123,7 @@ const P5 = (() => {
       js.map((j, i) => '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted">' + esc(j.f.acc) + '</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(j.text) + '</pre></div></div>').join('');
   }
   function viewReport() {
-    return '<div class="banner warn" style="margin-bottom:10px">Create Date ดึงจากคอลัมน์ Create Time ของไฟล์ที่อัปโหลด โดยจับคู่ด้วย Request No. (ต้องอัปโหลดไฟล์ดิบไว้ในข้อ ① ก่อน) · Plan Arrival Time แสดงตามค่าที่วางมาโดยไม่แปลงรูปแบบ · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
+    return '<div class="banner warn" style="margin-bottom:10px">Create Date ดึงจากคอลัมน์ Create Time ของไฟล์ที่อัปโหลด โดยจับคู่ด้วย Request No. (ต้องอัปโหลดไฟล์ดิบไว้ในข้อ ① ก่อน) · Plan Arrival Time ใช้ค่าจากไฟล์ที่อัปโหลด (จับคู่ด้วย Request No.) แสดงแบบ dd-mm-yy hh:mm ถ้าไม่พบในไฟล์จะใช้ค่าที่วางมา · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
       '<textarea id="p5rep" placeholder="วางแถวที่กรอกเสร็จแล้วจากชีต Excel (คั่นด้วย Tab ตามลำดับคอลัมน์หน้า 1 · จะมีหัวตารางหรือไม่ก็ได้)" style="width:100%;min-height:130px">' + esc(repText) + '</textarea><div id="p5repOut">' + repOut() + '</div>';
   }
   function render() {
