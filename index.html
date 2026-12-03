@@ -633,8 +633,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.9';
+const APP_VERSION = '34.10';
 const CHANGELOG = [
+  ['34.10', '2026-12-03', 'โปรแกรม 5 หน้า 3: ข้อมูลที่วางไม่มีหัวตาราง ถ้ามีวันเวลา 2 ตัวขึ้นไป ให้ใช้ตัวที่ 2 เป็น Plan Arrival Time (ตัวแรกคือเวลาที่ ตก Fail ไม่นำมาใช้)'],
   ['34.9', '2026-12-03', 'โปรแกรม 5 หน้า 3: Plan Arrival Time ใช้ค่าจากไฟล์ที่อัปโหลดตาม Request No. (ไม่พบจึงใช้ค่าที่วาง) · ถ้าข้อมูลที่วางมีหัวตาราง จับคอลัมน์ตามชื่อหัว ไม่ใช้ตำแหน่ง'],
   ['34.8', '2026-12-03', 'โปรแกรม 5 หน้า 3: Plan Arrival Time แสดงตามค่าที่วางมา (เช่น 03-12-26 09:00) ไม่แปลงรูปแบบ'],
   ['34.7', '2026-12-03', 'โปรแกรม 5 หน้า 3: Create Date ดึงจาก Create Time ในไฟล์ (จับคู่ด้วย Request No.) · แทน Appointment Date/Timeslot ด้วยบรรทัดเดียว Plan Arrival Time รูปแบบ yyyy-mm-dd hh:mm:ss'],
@@ -3109,6 +3110,9 @@ const P5 = (() => {
       if (!l.trim()) return; const c = l.split('\t').map(x => x.trim()); if (c.length < 2) return;
       if (/siebel|request/i.test(c[1]) && /symptom/i.test(c[0] || 'symptom')) { const h = c.map(norm); idx = {}; COLS.forEach((x, i) => { const j = h.indexOf(norm(x.th)); idx[x.k] = j >= 0 ? j : i; }); return; } // แถวหัวตาราง
       const f = {}; COLS.forEach((x, i) => { f[x.k] = c[idx ? idx[x.k] : i] || ''; });
+      if (!idx) { // ไม่มีหัวตาราง: Plan Arrival Time คือวันเวลาตัวที่ 2 ของแถว (ตัวแรกคือเวลาที่ ตก Fail) ถ้ามีวันเวลา 2 ตัวขึ้นไป
+        const dts = c.filter(x => /^\d{1,2}-\d{1,2}-\d{2,4}\s+\d{1,2}:\d{2}/.test(x)); if (dts.length >= 2) f.plan = dts[1];
+      }
       const plan = fmtDT(f.plan), rec = recs.find(r => r.f.req && r.f.req === f.req), create = rec ? fmtDT(rec.f.create) : '', planOut = rec && rec.f.plan ? toSheetDT(rec.f.plan) : f.plan, hist = [fmtDT(f.failTime), f.reason].filter(Boolean).join(' ');
       const lines = ['Siebel Request No.' + f.req, 'FibreNet ID ' + f.acc, f.symptom, 'Create Date ' + create, 'Plan Arrival Time ' + planOut, f.team];
       if (hist) lines.push(hist);
