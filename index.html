@@ -657,8 +657,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '35.2';
+const APP_VERSION = '35.3';
 const CHANGELOG = [
+  ['35.3', '2026-12-04', 'โปรแกรม 1 รายละเอียดใบงาน: เพิ่มปุ่มคัดลอกข้างข้อความช่องแพลน (เช่น s4/8801621461/ทุ่งครุ/15:00:00)'],
   ['35.2', '2026-12-04', 'โปรแกรม 1 รายละเอียดใบงาน: เพิ่มปุ่ม "เพิ่มลงรายการ Title ทีมใหญ่" ที่ช่อง Title และ "เพิ่มลงรายการแพ็กเกจที่คัดออก" ที่ช่อง Service Package Name (กดแล้วบันทึกถาวรและจัดแพลนใหม่ทันที)'],
   ['35.1', '2026-12-04', 'โปรแกรม 1: ลบเมนู "งานที่จัดไม่ได้" ออก (รายการงานที่จัดไม่ได้ยังดูได้ในแผงพับใต้ตารางแพลน และในชีต Unassigned ตอนส่งออก Excel)'],
   ['35.0', '2026-12-04', 'โปรแกรม 1: ย้าย "สรุปรายการงานแจ้งบริษัทต้นทาง" ไปเมนูใหม่ "แจ้งบริษัทต้นทาง" ถัดจาก "งานที่จัดไม่ได้" · แสดงทันทีจากงานในแพลน (ไม่ต้องยืนยันแพลน) · เพิ่ม/ลบทีมที่ไม่ต้องการแจ้งได้ (จำถาวร)'],
@@ -2153,7 +2154,7 @@ function jobDetail(key) {
     '<dt>ไฟล์ / แถว</dt><dd>' + h(j.file) + ' / แถว ' + j.rowNo + '</dd></dl>';
   if (u && u.bundled) o += '<p>' + pill('info', 'Bundled Visit') + ' ใบงานที่จุดเดียวกัน (Slot เดียวกัน ห่างไม่เกิน 100 ม. หรือที่อยู่ตรงกัน) ระบบรวมเป็น 1 บ้าน:</p><ul class="log">' + u.jobs.map(x => '<li><b>' + h(x.access) + '</b> · Request ' + h(x.req) + ' · ' + h(x.timeStr || '') + (x.key === key ? ' <small class="muted">(ใบที่เปิดอยู่)</small>' : '') + (e ? ' <button class="btn tiny" data-act="unassignOne" data-k="' + h(x.key) + '" title="นำออกเฉพาะใบนี้ ใบอื่นของบ้านเดียวกันอยู่ในแพลนต่อ">นำเฉพาะใบนี้ออก</button>' : '') + '</li>').join('') + '</ul>';
   if (rs.length) o += '<div class="banner warn"><b>ต้องตรวจสอบ</b><ul>' + rs.map(r => '<li>' + h(r) + '</li>').join('') + '</ul></div>';
-  if (e) { o += '<div class="banner ' + (e.level === 'ok' ? 'ok' : e.level === 'warn' ? 'warn' : 'risk') + '"><b>' + LV_ICON[e.level] + ' จัดอยู่กับ ' + h(a.techById[e.tech].name) + ' · Slot ' + e.slot + '</b><br><code>' + h(cellText(e)).replace(/\n/g, '<br>') + '</code>' + (e.msgs.length ? '<ul>' + e.msgs.map(m => '<li>' + LV_ICON[m.lv] + ' ' + h(m.m) + '</li>').join('') + '</ul>' : '') + '</div>'; }
+  if (e) { o += '<div class="banner ' + (e.level === 'ok' ? 'ok' : e.level === 'warn' ? 'warn' : 'risk') + '"><b>' + LV_ICON[e.level] + ' จัดอยู่กับ ' + h(a.techById[e.tech].name) + ' · Slot ' + e.slot + '</b><br><code>' + h(cellText(e)).replace(/\n/g, '<br>') + '</code> <button class="btn tiny" data-act="copyCell" data-k="' + h(key) + '" title="คัดลอกข้อความในช่องแพลนนี้">คัดลอก</button>' + (e.msgs.length ? '<ul>' + e.msgs.map(m => '<li>' + LV_ICON[m.lv] + ' ' + h(m.m) + '</li>').join('') + '</ul>' : '') + '</div>'; }
   else if (u) o += '<div class="banner risk">ยังไม่ได้จัดลงตาราง' + (u.whyNot ? ': ' + h(u.whyNot) : '') + '</div>';
   if (hist.length) o += '<h3>ประวัติการเปลี่ยนแปลง</h3><ul class="log">' + hist.map(c => '<li><span class="muted">' + fmtTs(c.ts) + '</span> ' + h(c.type) + ' — ' + (c.fields || []).map(f => h(f.f) + ': ' + h(f.b) + ' → ' + h(f.a)).join('; ') + '</li>').join('') + '</ul>';
   o += '</div><div class="mfoot"><button class="btn primary" data-act="unitPick" data-k="' + h(key) + '">' + (e ? 'เปลี่ยนช่าง / Slot' : 'จัดให้ช่าง') + '…</button>' + (e ? '<button class="btn" data-act="unassign" data-k="' + h(key) + '">นำออกจากแพลน</button>' : '') + ((j.absent || j.conflict) ? '<button class="btn" data-act="keepJob" data-k="' + h(key) + '">ตรวจแล้ว คงใบงาน</button>' : '') + '<button class="btn danger" data-act="cancelJobAsk" data-k="' + h(key) + '">ยกเลิกใบงานนี้</button></div>';
@@ -2393,6 +2394,13 @@ const ACT = {
   },
   addBigTitle: t => { const j = S.jobs[t.dataset.k]; if (!j || !j.title) return; const v = String(j.title).trim(); S.settings.bigTitles = (S.settings.bigTitles || []).concat(v); closeModal(); afterExcludeChange(); toast('เพิ่ม Title นี้ลงรายการทีมใหญ่แล้ว (' + S.settings.bigTitles.length + ' รายการ) — จำไว้ถาวร', 'ok'); },
   addExPkg: t => { const j = S.jobs[t.dataset.k]; const v = j ? String(pkgOf(j) || '').trim() : ''; if (!v) return; S.settings.excludePkgs = (S.settings.excludePkgs || []).concat(v); closeModal(); afterExcludeChange(); toast('เพิ่มแพ็กเกจนี้ลงรายการที่คัดออกแล้ว (' + S.settings.excludePkgs.length + ' รายการ) — จำไว้ถาวร', 'ok'); },
+  copyCell: async t => {
+    const j = S.jobs[t.dataset.k]; const a = j && j.date ? analyze(j.date) : null; const e = a && a.entries.find(x => x.u.jobs.some(y => y.key === t.dataset.k)); if (!e) return;
+    const txt = cellText(e), done = () => { t.textContent = '✓ คัดลอกแล้ว'; toast('คัดลอกแล้ว: ' + txt.replace(/\n/g, ' | '), 'ok'); };
+    try { await navigator.clipboard.writeText(txt); done(); return; } catch (err) {}
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (err) {} ta.remove();
+    if (ok) done(); else toast('คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความแล้วกด Ctrl+C', 'err');
+  },
   coHide: t => { const x = (companyGroups(curDate()) || [])[+t.dataset.i]; if (!x) return; S.settings.coHidden = (S.settings.coHidden || []).concat(x.co); save(); render(); toast('ซ่อนทีม ' + x.co + ' แล้ว (เอากลับได้ที่แถบด้านบน)', 'ok'); },
   coHideAdd: () => { const v = (($('coHideIn') || {}).value || '').trim(); if (!v) { toast('พิมพ์หรือเลือกชื่อทีมก่อน', 'err'); return; } const full = shortCo(v) || v; if (!coIsHidden(full)) S.settings.coHidden = (S.settings.coHidden || []).concat(full); save(); render(); toast('ซ่อนทีม ' + full + ' แล้ว', 'ok'); },
   coShow: t => { const l = (S.settings.coHidden || []).slice(); const x = l.splice(+t.dataset.i, 1)[0]; S.settings.coHidden = l; save(); render(); toast('นำทีม ' + x + ' กลับมาแสดงแล้ว', 'ok'); },
