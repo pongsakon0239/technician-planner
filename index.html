@@ -310,6 +310,10 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 .sppanel .splist{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:2px}
 .sppanel .spopt{text-align:left;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
 .sppanel .spopt:hover,.sppanel .spopt:focus{background:var(--fill)}.sppanel .spopt.on{font-weight:700;background:var(--fill)}
+
+.themebtn{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:90;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;gap:6px}
+.themebtn:hover{background:var(--ink);color:var(--panel)} .themebtn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+@media print{.themebtn,.totop{display:none}}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -347,6 +351,7 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 <input type="file" id="restoreIn" hidden accept=".json,application/json">
 
 <button type="button" id="toTop" class="totop" aria-label="เลื่อนกลับขึ้นบนสุด" title="กลับขึ้นบนสุด" hidden>↑</button>
+<button type="button" id="themeBtn" class="themebtn" aria-label="สลับโหมดมืด/สว่าง" title="สลับโหมดมืด/สว่าง"></button>
 
 <div id="home" class="page home" hidden>
   <h1>ศูนย์รวมโปรแกรมงานช่าง</h1>
@@ -640,8 +645,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.14';
+const APP_VERSION = '34.15';
 const CHANGELOG = [
+  ['34.15', '2026-12-04', 'ทุกโปรแกรม: เพิ่มปุ่มสลับโหมด อัตโนมัติ/สว่าง/มืด ลอยมุมซ้ายล่าง จำค่าไว้ในเบราว์เซอร์'],
   ['34.14', '2026-12-04', 'โปรแกรม 1 ตารางแพลน: ดรอปดาว "งานแรกวันนี้" มีช่องพิมพ์ค้นหาเขต (กด Enter เลือกรายการแรกที่ตรง) ยังแสดงเขต+จำนวนงาน+ระยะห่างเหมือนเดิม'],
   ['34.13', '2026-12-04', 'โปรแกรม 1: รายการแพ็กเกจที่คัดออกบันทึกอัตโนมัติเมื่อแก้ (เดิมต้องกดปุ่มเอง) · เก็บรายการ Title ทีมใหญ่/แพ็กเกจ/จังหวัด/ชื่อเรียกเขตแยกอีกชุด (กู้คืน/ลบข้อมูล/อัปเดตไม่ทำให้หาย) · บันทึกทันทีเมื่อปิดหน้า · ปุ่มส่งออก/นำเข้ารายการที่คัดออก'],
   ['34.12', '2026-12-04', 'โปรแกรม 3 งานใหม่ที่ไม่มีในแพลน: เพิ่มตัวเลือกทีม (กรองดูทีมเดียว) ปุ่มเรียงตามชื่อทีม (กดหัวคอลัมน์ทีมก็ได้) ปุ่มคัดลอกทั้งหมด/คัดลอกตารางจะคัดลอกเฉพาะที่แสดงอยู่'],
@@ -3277,6 +3283,16 @@ document.addEventListener('click', e => {
   window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
   btn.addEventListener('click', () => { let smooth = true; try { smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {} window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }); });
   window.addEventListener('hashchange', upd); setInterval(upd, 600);
+})();
+
+/* สลับโหมดมืด/สว่าง/อัตโนมัติ (ตามเครื่อง) ใช้ได้ทุกโปรแกรม จำค่าไว้ในเบราว์เซอร์ */
+(() => {
+  const btn = document.getElementById('themeBtn'); if (!btn) return;
+  const MODES = ['auto', 'light', 'dark'], LBL = { auto: '🌗 อัตโนมัติ', light: '☀️ สว่าง', dark: '🌙 มืด' };
+  let mode = 'auto'; try { const v = localStorage.getItem('tp_theme'); if (MODES.includes(v)) mode = v; } catch (e) {}
+  const apply = () => { const el = document.documentElement; if (mode === 'auto') el.removeAttribute('data-theme'); else el.setAttribute('data-theme', mode); btn.textContent = LBL[mode]; btn.title = 'โหมดตอนนี้: ' + LBL[mode] + ' — กดเพื่อสลับ'; };
+  btn.addEventListener('click', () => { mode = MODES[(MODES.indexOf(mode) + 1) % 3]; try { localStorage.setItem('tp_theme', mode); } catch (e) {} apply(); });
+  apply();
 })();
 
 init();
