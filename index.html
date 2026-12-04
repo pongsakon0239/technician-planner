@@ -314,6 +314,16 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 .themebtn{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:90;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);display:flex;align-items:center;gap:6px}
 .themebtn:hover{background:var(--ink);color:var(--panel)} .themebtn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 @media print{.themebtn,.totop{display:none}}
+
+.cobar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 6px}.cobar input{padding:6px 9px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.cochips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}.cochip{display:inline-flex;gap:6px;align-items:center;padding:3px 4px 3px 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--fill);font-size:12px;overflow-wrap:anywhere}
+#coSummary .co-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#coSummary .co-card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#coSummary .co-card header b{overflow-wrap:anywhere;min-width:0}
+#coSummary .co-card pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--fill);border-radius:8px;padding:10px 12px}
+#coSummary .co-card.copied{background:#fef9c3;border-color:#eab308;color:#1c2430}
+#coSummary .co-card.copied pre{background:rgba(255,255,255,.6);color:#1c2430}
+#coSummary .co-card.changed{border-color:#f59e0b;border-style:dashed}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -645,8 +655,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.15';
+const APP_VERSION = '35.0';
 const CHANGELOG = [
+  ['35.0', '2026-12-04', 'โปรแกรม 1: ย้าย "สรุปรายการงานแจ้งบริษัทต้นทาง" ไปเมนูใหม่ "แจ้งบริษัทต้นทาง" ถัดจาก "งานที่จัดไม่ได้" · แสดงทันทีจากงานในแพลน (ไม่ต้องยืนยันแพลน) · เพิ่ม/ลบทีมที่ไม่ต้องการแจ้งได้ (จำถาวร)'],
   ['34.15', '2026-12-04', 'ทุกโปรแกรม: เพิ่มปุ่มสลับโหมด อัตโนมัติ/สว่าง/มืด ลอยมุมซ้ายล่าง จำค่าไว้ในเบราว์เซอร์'],
   ['34.14', '2026-12-04', 'โปรแกรม 1 ตารางแพลน: ดรอปดาว "งานแรกวันนี้" มีช่องพิมพ์ค้นหาเขต (กด Enter เลือกรายการแรกที่ตรง) ยังแสดงเขต+จำนวนงาน+ระยะห่างเหมือนเดิม'],
   ['34.13', '2026-12-04', 'โปรแกรม 1: รายการแพ็กเกจที่คัดออกบันทึกอัตโนมัติเมื่อแก้ (เดิมต้องกดปุ่มเอง) · เก็บรายการ Title ทีมใหญ่/แพ็กเกจ/จังหวัด/ชื่อเรียกเขตแยกอีกชุด (กู้คืน/ลบข้อมูล/อัปเดตไม่ทำให้หาย) · บันทึกทันทีเมื่อปิดหน้า · ปุ่มส่งออก/นำเข้ารายการที่คัดออก'],
@@ -1102,7 +1113,7 @@ function idbOpen() {
 async function idbGet(k) { const db = await idbOpen(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 async function idbSet(k, v) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
 /* ===== รายการที่ผู้ใช้เพิ่มเอง (Title ทีมใหญ่ แพ็กเกจที่คัดออก ฯลฯ) — เก็บแยกจากข้อมูลใบงานอีก 2 ที่ (IndexedDB 'prefs' + localStorage) กันหายเมื่อกู้คืน/ลบข้อมูล/อัปเดตโปรแกรม ===== */
-const PREF_KEYS = ['bigTitles', 'bigKw', 'excludePkgs', 'excludeProvs', 'rawDropTeams', 'hlWords', 'keepPlaybox'];
+const PREF_KEYS = ['bigTitles', 'bigKw', 'excludePkgs', 'excludeProvs', 'rawDropTeams', 'hlWords', 'keepPlaybox', 'coHidden'];
 function prefsOf(st) { const o = { ts: Date.now(), settings: {}, aliases: (st.aliases || []).slice() }; PREF_KEYS.forEach(k => { if (st.settings && st.settings[k] !== undefined) o.settings[k] = st.settings[k]; }); return o; }
 function applyPrefs(st, p) { if (!p || !p.settings) return; PREF_KEYS.forEach(k => { if (p.settings[k] !== undefined) st.settings[k] = p.settings[k]; }); if (Array.isArray(p.aliases) && p.aliases.length >= (st.aliases || []).length) st.aliases = p.aliases; }
 function savePrefsNow() { try { const j = JSON.stringify(prefsOf(S)); try { localStorage.setItem('tp_prefs', j); } catch (e) {} idbSet('prefs', j).catch(() => {}); } catch (e) {} }
@@ -1827,7 +1838,7 @@ function renderSaved() {
 window.onSaved = renderSaved;
 function renderTabs(a) {
   const c = a ? a.counts : { unassigned: 0, review: 0 };
-  const T = [['plan', 'แพลนช่าง'], ['unassigned', 'งานที่จัดไม่ได้ (' + (a ? a.unassigned.length : 0) + ')'], ['review', 'รอตรวจสอบ (' + (a ? a.review.length : 0) + ')'], ['double', 'Double-Up / Bundled'], ['travel', 'ระยะทาง'], ['map', 'แผนที่เส้นทาง'], ['history', 'ประวัติ / การเปลี่ยนแปลง'], ['master', 'Master Data'], ['settings', 'ตั้งค่า / สำรองข้อมูล']];
+  const T = [['plan', 'แพลนช่าง'], ['unassigned', 'งานที่จัดไม่ได้ (' + (a ? a.unassigned.length : 0) + ')'], ['co', 'แจ้งบริษัทต้นทาง' + (a && companyGroups(a.date) ? ' (' + companyGroups(a.date).length + ')' : '')], ['review', 'รอตรวจสอบ (' + (a ? a.review.length : 0) + ')'], ['double', 'Double-Up / Bundled'], ['travel', 'ระยะทาง'], ['map', 'แผนที่เส้นทาง'], ['history', 'ประวัติ / การเปลี่ยนแปลง'], ['master', 'Master Data'], ['settings', 'ตั้งค่า / สำรองข้อมูล']];
   $('tabs').innerHTML = T.map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" class="' + (tab === k ? 'on' : '') + '" data-act="tab" data-tab="' + k + '">' + h(l) + '</button>').join('');
 }
 
@@ -1838,6 +1849,7 @@ function render() {
   let html = '';
   if (tab === 'plan') html = viewPlan(a);
   else if (tab === 'unassigned') html = viewList(a, 'unassigned');
+  else if (tab === 'co') html = viewCo(a);
   else if (tab === 'review') html = viewList(a, 'review');
   else if (tab === 'double') html = viewDouble(a);
   else if (tab === 'travel') html = viewTravel(a);
@@ -1858,28 +1870,33 @@ function shortCo(full) { // ชื่อทีมเต็ม → เก็บ�
   const t = String(full || '').trim(); const i = t.lastIndexOf(' - '); if (i < 0) return t;
   return t.slice(i + 3).trim() || t;
 }
-function companyGroups(date) {
-  const p = S.plans[date]; if (!p || !isFrozen(p)) return null;
+const coIsHidden = co => (S.settings.coHidden || []).some(x => looseKey(x) === looseKey(co));
+function companyGroups(date, withHidden) {
+  const p = S.plans[date]; if (!p || p.status === 'cancelled') return null;
   const g = {};
   Object.keys(p.assign || {}).forEach(k => {
     const j = S.jobs[k]; if (!j || j.cancelled || j.date !== date) return;
     const co = shortCo(typeof teamOfRec === 'function' ? teamOfRec(j) : '') || NO_CO;
     (g[co] = g[co] || []).push({ non: j.access || '-', when: (j.date || '') + (j.timeStr ? ' ' + j.timeStr : ''), min: j.min == null ? 9999 : j.min });
   });
-  return Object.keys(g).sort((x, y) => (x === NO_CO) - (y === NO_CO) || x.localeCompare(y, 'th')).map(co => {
+  return Object.keys(g).filter(co => withHidden || !coIsHidden(co)).sort((x, y) => (x === NO_CO) - (y === NO_CO) || x.localeCompare(y, 'th')).map(co => {
     const rows = g[co].sort((x, y) => x.min - y.min || String(x.non).localeCompare(String(y.non)));
     return { co, rows, text: 'แจ้งเพื่อทราบครับ งานต่อไปนี้ทางทีมกลางขอดึงเข้ามาดำเนินการแก้ไขต่อให้เองนะครับ ขอบคุณครับ\n\n' + co + '\n\n' + rows.map(r => r.non + ' | ' + r.when).join('\n') };
   });
 }
 function companyHtml(date) {
-  const gs = companyGroups(date); if (!gs) return '';
-  let o = '<section class="panel" id="coSummary" style="margin-top:14px"><h2>สรุปรายการงานแจ้งบริษัทต้นทาง <span class="muted" style="font-weight:400">' + gs.reduce((n, x) => n + x.rows.length, 0) + ' งาน · ' + gs.length + ' บริษัท · ตรงกับแพลนล่าสุด</span></h2>';
-  if (!gs.length) return o + '<p class="muted">ยังไม่มีงานในแพลนที่ยืนยัน</p></section>';
-  o += '<p class="muted small">จัดกลุ่มตามคอลัมน์ Contract Team ในไฟล์ดิบ แสดงเฉพาะ NON กับวันเวลางาน — อัปเดตเองเมื่อมีการเพิ่ม/ลบ/แก้ไขงานในแพลน' + (gs.some(x => x.co === NO_CO) ? ' · งานที่ไม่มีข้อมูลทีมในไฟล์ (เช่น มาจากไฟล์แพลนเดิม) อยู่ในกลุ่ม "' + NO_CO + '"' : '') + '</p>';
+  const gs = companyGroups(date); if (!gs) return '<section class="panel"><h2>สรุปรายการงานแจ้งบริษัทต้นทาง</h2><p class="muted">ยังไม่มีแพลนของวันที่เลือก — นำเข้าไฟล์งานก่อน แล้วรายการจะขึ้นที่นี่ทันที</p></section>';
+  const hid = S.settings.coHidden || [], allNames = (companyGroups(date, true) || []).map(x => x.co);
+  let o = '<section class="panel" id="coSummary"><h2>สรุปรายการงานแจ้งบริษัทต้นทาง <span class="muted" style="font-weight:400">' + gs.reduce((n, x) => n + x.rows.length, 0) + ' งาน · ' + gs.length + ' บริษัท · ตรงกับแพลนล่าสุด</span></h2>';
+  o += '<p class="muted small">แสดงทันทีจากงานที่อยู่ในแพลน (ไม่ต้องรอยืนยันแพลน) จัดกลุ่มตามคอลัมน์ Contract Team ในไฟล์ดิบ แสดงเฉพาะ NON กับวันเวลางาน — อัปเดตเองเมื่อมีการเพิ่ม/ลบ/แก้ไขงานในแพลน' + (gs.some(x => x.co === NO_CO) ? ' · งานที่ไม่มีข้อมูลทีมในไฟล์ (เช่น มาจากไฟล์แพลนเดิม) อยู่ในกลุ่ม "' + NO_CO + '"' : '') + '</p>';
+  o += '<div class="cobar"><datalist id="coNames">' + allNames.filter(n => !coIsHidden(n)).map(n => '<option value="' + h(n) + '">').join('') + '</datalist><label class="small muted">ทีมที่ไม่ต้องการแจ้ง <input id="coHideIn" list="coNames" placeholder="พิมพ์/เลือกชื่อทีม" style="min-width:240px"></label><button class="btn small" data-act="coHideAdd">＋ ไม่เอาทีมนี้</button></div>';
+  o += '<div class="cochips">' + (hid.length ? hid.map((x, i) => '<span class="cochip">' + h(x) + ' <button type="button" class="btn tiny" data-act="coShow" data-i="' + i + '" title="นำทีมนี้กลับมาแสดง">＋ เอากลับ</button></span>').join('') : '<span class="muted small">ยังไม่มีทีมที่ซ่อน (ทีมที่ซ่อนจะถูกจำไว้ถาวร)</span>') + '</div>';
+  if (!gs.length) return o + '<p class="muted">ไม่มีงานให้แจ้ง' + (hid.length ? ' (ทุกทีมถูกซ่อนไว้ หรือยังไม่มีงานในแพลน)' : ' — ยังไม่มีงานในแพลน') + '</p></section>';
   const cc = ((S.coCopied || {})[date]) || {};
-  o += gs.map((x, i) => { const st = cc[x.co] === undefined ? 'none' : cc[x.co] === x.text ? 'done' : 'changed'; return '<div class="job co-card' + (st === 'done' ? ' copied' : st === 'changed' ? ' changed' : '') + '" data-co="' + i + '" style="margin-top:10px"><header><b>' + h(x.co) + '</b><span class="muted">' + x.rows.length + ' งาน</span><span class="co-flag">' + (st === 'done' ? '<span class="pill ok">✓ คัดลอกแล้ว</span>' : st === 'changed' ? '<span class="pill warn">⚠ รายการเปลี่ยนหลังคัดลอก — คัดลอกใหม่</span>' : '') + '</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-act="copyCo" data-i="' + i + '">' + (st === 'done' ? '✓ คัดลอกอีกครั้ง' : 'คัดลอก') + '</button></header><div class="col"><pre>' + h(x.text) + '</pre></div></div>'; }).join('');
+  o += gs.map((x, i) => { const st = cc[x.co] === undefined ? 'none' : cc[x.co] === x.text ? 'done' : 'changed'; return '<div class="job co-card' + (st === 'done' ? ' copied' : st === 'changed' ? ' changed' : '') + '" data-co="' + i + '" style="margin-top:10px"><header><b>' + h(x.co) + '</b><span class="muted">' + x.rows.length + ' งาน</span><span class="co-flag">' + (st === 'done' ? '<span class="pill ok">✓ คัดลอกแล้ว</span>' : st === 'changed' ? '<span class="pill warn">⚠ รายการเปลี่ยนหลังคัดลอก — คัดลอกใหม่</span>' : '') + '</span><span class="grow" style="flex:1"></span><button class="btn small" data-act="coHide" data-i="' + i + '" title="ไม่แจ้งทีมนี้ (ซ่อนออกจากรายการ)">✕ ไม่เอา</button><button class="btn small primary" data-act="copyCo" data-i="' + i + '">' + (st === 'done' ? '✓ คัดลอกอีกครั้ง' : 'คัดลอก') + '</button></header><div class="col"><pre>' + h(x.text) + '</pre></div></div>'; }).join('');
   return o + '</section>';
 }
+function viewCo(a) { return a ? companyHtml(a.date) : companyHtml(null); }
 function viewPlan(a) {
   if (!a || !a.jobs.length) {
     const hasAny = Object.keys(S.jobs).length;
@@ -1895,7 +1912,6 @@ function viewPlan(a) {
   if (a.excluded.length) out += '<details class="exc"><summary>ไม่นำมาจัด ' + a.excluded.length + ' ใบ (นอกพื้นที่ ' + h((S.settings.excludeProvs || []).join(', ')) + ' / งานทีมใหญ่ / แพ็กเกจที่คัดออก) ไม่นับรวม</summary><p class="small muted">' + a.excluded.map(j => h(j.access + ' ' + (j.timeStr || '') + ' [' + excludeReason(j) + ']')).join(' · ') + '</p></details>';
   out += '<p class="proc muted">สถานะการประมวลผล: ' + (lr ? 'จัดอัตโนมัติล่าสุด ' + fmtTs(lr.ts).slice(11) + ' ใช้เวลา ' + lr.ms + ' มิลลิวินาที · พิจารณา ' + lr.cands + ' หน่วยงาน จัดได้ ' + lr.assigned + ' ไม่ได้ ' + lr.unassigned + (lr.frozen ? ' (แพลนยืนยันแล้ว จึงคำนวณเป็นข้อเสนอเท่านั้น)' : '') + (lr.why ? ' · เหตุ: ' + h(lr.why) : '') : 'ยังไม่เคยจัดอัตโนมัติ') + ' · ระยะ "ห่าง" เป็นเส้นตรง (ไม่ใช่ถนน) · เวลาเดินทางเป็นค่าประมาณ ยกเว้นเส้นทางที่มี 🚗 (ค่าจริงจาก Google ไม่รวมรถติด)</p>';
   out += tableHtml(a);
-  out += companyHtml(a.date);
   out += '<div class="two">' + lpWrap(a, 'unassigned') + lpWrap(a, 'review') + '</div>';
   return out;
 }
@@ -2372,6 +2388,9 @@ const ACT = {
     const ta = document.createElement('textarea'); ta.value = x.text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
     if (ok) mark(); toast(ok ? 'คัดลอกรายการของ ' + x.co + ' แล้ว' : 'คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความแล้วกด Ctrl+C', ok ? 'ok' : 'err');
   },
+  coHide: t => { const x = (companyGroups(curDate()) || [])[+t.dataset.i]; if (!x) return; S.settings.coHidden = (S.settings.coHidden || []).concat(x.co); save(); render(); toast('ซ่อนทีม ' + x.co + ' แล้ว (เอากลับได้ที่แถบด้านบน)', 'ok'); },
+  coHideAdd: () => { const v = (($('coHideIn') || {}).value || '').trim(); if (!v) { toast('พิมพ์หรือเลือกชื่อทีมก่อน', 'err'); return; } const full = shortCo(v) || v; if (!coIsHidden(full)) S.settings.coHidden = (S.settings.coHidden || []).concat(full); save(); render(); toast('ซ่อนทีม ' + full + ' แล้ว', 'ok'); },
+  coShow: t => { const l = (S.settings.coHidden || []).slice(); const x = l.splice(+t.dataset.i, 1)[0]; S.settings.coHidden = l; save(); render(); toast('นำทีม ' + x + ' กลับมาแสดงแล้ว', 'ok'); },
   tab: t => { tab = t.dataset.tab; render(); },
   pickFile: () => $('fileIn').click(),
   gotoDate: t => selectDate(t.dataset.d),
