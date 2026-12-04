@@ -303,6 +303,13 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 .p5 .repcard dd{margin:0;overflow-wrap:anywhere}
 .p5 .repteam{font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line-strong);align-self:flex-start;overflow-wrap:anywhere}
 .p5 .rephist{font-size:13px;border-left:3px solid var(--line-strong);padding-left:10px;overflow-wrap:anywhere}
+
+.sp{display:inline-block;max-width:100%}.spbtn{max-width:100%;white-space:normal;text-align:left;line-height:1.3}
+.sppanel{position:fixed;z-index:60;width:320px;max-width:calc(100vw - 16px);background:var(--panel);border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:8px;display:flex;flex-direction:column;gap:6px}
+.sppanel .spq{width:100%;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sppanel .splist{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.sppanel .spopt{text-align:left;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+.sppanel .spopt:hover,.sppanel .spopt:focus{background:var(--fill)}.sppanel .spopt.on{font-weight:700;background:var(--fill)}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -633,8 +640,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '34.13';
+const APP_VERSION = '34.14';
 const CHANGELOG = [
+  ['34.14', '2026-12-04', 'โปรแกรม 1 ตารางแพลน: ดรอปดาว "งานแรกวันนี้" มีช่องพิมพ์ค้นหาเขต (กด Enter เลือกรายการแรกที่ตรง) ยังแสดงเขต+จำนวนงาน+ระยะห่างเหมือนเดิม'],
   ['34.13', '2026-12-04', 'โปรแกรม 1: รายการแพ็กเกจที่คัดออกบันทึกอัตโนมัติเมื่อแก้ (เดิมต้องกดปุ่มเอง) · เก็บรายการ Title ทีมใหญ่/แพ็กเกจ/จังหวัด/ชื่อเรียกเขตแยกอีกชุด (กู้คืน/ลบข้อมูล/อัปเดตไม่ทำให้หาย) · บันทึกทันทีเมื่อปิดหน้า · ปุ่มส่งออก/นำเข้ารายการที่คัดออก'],
   ['34.12', '2026-12-04', 'โปรแกรม 3 งานใหม่ที่ไม่มีในแพลน: เพิ่มตัวเลือกทีม (กรองดูทีมเดียว) ปุ่มเรียงตามชื่อทีม (กดหัวคอลัมน์ทีมก็ได้) ปุ่มคัดลอกทั้งหมด/คัดลอกตารางจะคัดลอกเฉพาะที่แสดงอยู่'],
   ['34.11', '2026-12-03', 'โปรแกรม 5 หน้า 3: จับคู่ Create Date กับไฟล์ที่อัปโหลดด้วย Request No. (ไม่สนตัวพิมพ์/ขีด) แล้วสำรองด้วย Access Number · แถบเตือนบอกสาเหตุและรายการที่ไม่พบ'],
@@ -1831,7 +1839,7 @@ function render() {
   else if (tab === 'history') html = viewHistory();
   else if (tab === 'master') html = viewMaster();
   else html = viewSettings();
-  $('main').innerHTML = html;
+  closeSp(); $('main').innerHTML = html; syncSpBtns();
 }
 function matchSearch(u) { if (!search) return true; const s = search.toLowerCase(); return u.jobs.some(j => (j.access + ' ' + j.req + ' ' + (effDistrict(j) || '') + ' ' + j.title + ' ' + j.address).toLowerCase().includes(s)); }
 
@@ -1937,7 +1945,7 @@ function tableHtml(a) {
       t += '<td class="slot" data-tech="' + tc.id + '" data-slot="' + s.n + '">' + (es.length ? es.map(e => chipHtml(e, a)).join('') + ((S.settings.doubleSlots || []).includes(s.n) ? '<button class="btn tiny dblbtn" data-act="dblSuggest" data-t="' + tc.id + '" data-s="' + s.n + '" title="แนะนำงานที่ใกล้กันเพื่อเบิ้ลใน Slot นี้ ไม่ใส่ให้เอง">＋ แนะนำงานเบิ้ล</button>' : '') : ((a.ghosts[tc.id] || {})[s.n] || []).map(g => '<button class="ghost" data-act="restoreRemoved" data-k="' + h(g.jobs[0].key) + '" data-t="' + h(tc.id) + '" data-s="' + s.n + '" title="นำกลับเข้าแพลน">⊘ นำออก ' + h(g.jobs[0].access) + ' ↩</button>').join('') + '<button class="addbtn" data-act="cellPick" data-t="' + tc.id + '" data-s="' + s.n + '" aria-label="เพิ่มงานให้ ' + h(tc.name) + ' Slot ' + s.n + '">＋</button>') + '</td>';
     });
     const warn = pt ? pt.list.filter(e => e.level === 'warn').length : 0, risk = pt ? pt.list.filter(e => e.level === 'risk').length : 0;
-    t += '<td class="zone">' + (off ? h(tc.homeZone || tc.zone) : '<div>ประจำ: ' + h(tc.homeZone || tc.zone) + (homeRef(tc) ? ' <small title="งานแรกยึดตามพิกัดบ้านช่าง">📍พิกัดบ้าน</small>' : '') + '</div><label class="small muted">งานแรกวันนี้ <select data-chg="startPick" data-t="' + tc.id + '" aria-label="เลือกเขตงานแรกของ ' + h(tc.name) + '"><option value="">ใช้เขตประจำ</option>' + pickChoices(a.date, tc).map(c => '<option value="' + h(c.d) + '"' + (tc.picked && tc.zone === c.d ? ' selected' : '') + '>' + h(c.d) + ' (' + c.n + ' งาน' + (c.km != null ? ', ห่างเขตประจำ ~' + c.km.toFixed(0) + ' กม.' : '') + ')</option>').join('') + '</select></label>') + '</td><td>' + (off ? pill('off', 'หยุด', '■') : pill('ok', 'ทำงาน', '✓')) + '</td><td class="num">' + (off ? '-' : pt.count + (pt.units !== pt.count ? ' <small>(' + pt.units + ' จุด)</small>' : '') + (routeKm(a, tc.id) != null ? '<br><small class="muted">เส้นทางรวม ' + routeKm(a, tc.id).toFixed(1) + ' กม.</small>' : '')) + '</td><td>' + (off ? '-' : risk ? pill('risk', 'เสี่ยง ' + risk, '✖') + (warn ? ' ' + pill('warn', warn, '⚠') : '') : warn ? pill('warn', 'รอตรวจ ' + warn, '⚠') : pt.count ? pill('ok', 'ผ่าน', '✓') : '<span class="muted">ว่าง</span>') + '</td></tr>';
+    t += '<td class="zone">' + (off ? h(tc.homeZone || tc.zone) : '<div>ประจำ: ' + h(tc.homeZone || tc.zone) + (homeRef(tc) ? ' <small title="งานแรกยึดตามพิกัดบ้านช่าง">📍พิกัดบ้าน</small>' : '') + '</div><label class="small muted">งานแรกวันนี้ <span class="sp"><button type="button" class="btn small spbtn" data-act="spOpen" aria-haspopup="listbox"></button><select class="spsel" style="display:none" data-chg="startPick" data-t="' + tc.id + '" aria-label="เลือกเขตงานแรกของ ' + h(tc.name) + '"><option value="">ใช้เขตประจำ</option>' + pickChoices(a.date, tc).map(c => '<option value="' + h(c.d) + '"' + (tc.picked && tc.zone === c.d ? ' selected' : '') + '>' + h(c.d) + ' (' + c.n + ' งาน' + (c.km != null ? ', ห่างเขตประจำ ~' + c.km.toFixed(0) + ' กม.' : '') + ')</option>').join('') + '</select></span></label>') + '</td><td>' + (off ? pill('off', 'หยุด', '■') : pill('ok', 'ทำงาน', '✓')) + '</td><td class="num">' + (off ? '-' : pt.count + (pt.units !== pt.count ? ' <small>(' + pt.units + ' จุด)</small>' : '') + (routeKm(a, tc.id) != null ? '<br><small class="muted">เส้นทางรวม ' + routeKm(a, tc.id).toFixed(1) + ' กม.</small>' : '')) + '</td><td>' + (off ? '-' : risk ? pill('risk', 'เสี่ยง ' + risk, '✖') + (warn ? ' ' + pill('warn', warn, '⚠') : '') : warn ? pill('warn', 'รอตรวจ ' + warn, '⚠') : pt.count ? pill('ok', 'ผ่าน', '✓') : '<span class="muted">ว่าง</span>') + '</td></tr>';
   });
   t += '</tbody></table></div><p class="legend muted">ช่องดำ ■ = ช่างหยุด · ✓ เขียว = ผ่านกฎที่ตรวจได้ · ⚠ เหลือง = รอตรวจสอบ · ✖ แดง = เสี่ยง/ผิดกฎ · ช่องเทา = ว่าง (ไม่มีงานสมมติ) · ลากงานจากรายการด้านล่างมาวางที่ช่อง หรือกด ＋ ที่ช่องว่าง · กดที่งานเพื่อดูรายละเอียด</p></section>';
   return t;
@@ -2417,12 +2425,27 @@ const ACT = {
   rmAlias: t => { S.aliases.splice(+t.dataset.i, 1); reparseAll(); save(); render(); },
   exportMyMaps: () => exportMyMaps().catch(e => toast('ส่งออกไม่สำเร็จ: ' + e.message, 'err')),
   backup: () => saveFile('planner-backup-' + new Date().toISOString().slice(0, 10) + '.json', new Blob([JSON.stringify(Object.assign({}, S, { settings: Object.assign({}, S.settings, { gmapsKey: '' }) }))], { type: 'application/json' })),
+  spOpen: t => { // ดรอปดาวเลือกเขตงานแรกแบบมีช่องค้นหา
+    closeSp(); const sel = t.parentElement.querySelector('select.spsel'); if (!sel) return;
+    const P = document.createElement('div'); P.id = 'spPanel'; P.className = 'sppanel'; P.setAttribute('role', 'listbox');
+    P.innerHTML = '<input type="search" class="spq" placeholder="พิมพ์ค้นหาเขต..." aria-label="ค้นหาเขต"><div class="splist"></div>';
+    document.body.appendChild(P); const r = t.getBoundingClientRect(); P.style.left = Math.max(8, Math.min(r.left, innerWidth - 328)) + 'px'; const below = innerHeight - r.bottom; P.style.top = (below > 260 ? r.bottom + 4 : Math.max(8, r.top - 4 - 300)) + 'px';
+    const inp = P.querySelector('.spq'), list = P.querySelector('.splist'); let shown = [];
+    const draw = () => { const q = inp.value.trim().toLowerCase(); shown = [...sel.options].filter(o => !q || o.textContent.toLowerCase().includes(q)); list.innerHTML = shown.map((o, i) => '<button type="button" class="spopt' + (o.value === sel.value ? ' on' : '') + '" data-i="' + i + '">' + h(o.textContent) + '</button>').join('') || '<div class="muted" style="padding:8px">ไม่พบเขตที่ค้นหา</div>'; };
+    const pick = o => { closeSp(); if (o.value === sel.value) return; sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); };
+    inp.addEventListener('input', draw); inp.addEventListener('keydown', e => { if (e.key === 'Enter' && shown[0]) { e.preventDefault(); pick(shown[0]); } else if (e.key === 'Escape') closeSp(); });
+    list.addEventListener('click', e => { const b = e.target.closest('.spopt'); if (b) pick(shown[+b.dataset.i]); });
+    draw(); inp.focus(); setTimeout(() => document.addEventListener('mousedown', spOut), 0);
+  },
   restorePick: () => $('restoreIn').click(),
   exportPrefs: () => saveFile('planner-excluded-lists-' + new Date().toISOString().slice(0, 10) + '.json', new Blob([JSON.stringify(prefsOf(S), null, 1)], { type: 'application/json' })),
   importPrefs: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o || !o.settings) throw new Error('ไม่ใช่ไฟล์รายการที่คัดออกของโปรแกรมนี้'); let add = 0; ['bigTitles', 'bigKw', 'excludePkgs', 'excludeProvs', 'rawDropTeams', 'hlWords'].forEach(k => { const cur = S.settings[k] || [], inc = Array.isArray(o.settings[k]) ? o.settings[k] : []; const seen = new Set(cur); const nw = inc.filter(x => !seen.has(x)); add += nw.length; S.settings[k] = cur.concat(nw); }); if (Array.isArray(o.aliases)) { const key = a => JSON.stringify(a); const seen = new Set((S.aliases || []).map(key)); const nw = o.aliases.filter(a => !seen.has(key(a))); add += nw.length; S.aliases = (S.aliases || []).concat(nw); } afterExcludeChange(); toast('นำเข้าแล้ว เพิ่ม ' + add + ' รายการ (ของเดิมไม่ถูกลบ)', 'ok'); } catch (err) { toast('นำเข้าไม่ได้: ' + err.message, 'err'); } }; i.click(); },
   resetAll: () => ask('ลบข้อมูลทั้งหมด?', '<p>ใบงาน แพลน ประวัติ วันหยุด และการตั้งค่าจะถูกลบจากเบราว์เซอร์นี้ ย้อนกลับไม่ได้ แนะนำให้สำรองข้อมูลก่อน (รายการ Title ทีมใหญ่ แพ็กเกจที่คัดออก จังหวัด และชื่อเรียกเขต จะถูกเก็บไว้ ไม่ถูกลบ)</p>', [{ label: 'ลบทั้งหมด', cls: 'danger', fn: () => { const keep = prefsOf(S); S = freshState(); applyPrefs(S, keep); undoStack.length = 0; save(); closeModal(); render(); toast('ลบข้อมูลทั้งหมดแล้ว', 'ok'); } }, { label: 'ยกเลิก', fn: closeModal }]),
   doImport: () => { const P = pending; const sh = P.sheets[P.si]; const up = doImport({ file: P.file, sheet: sh.name, headers: P.headers, rows: P.rows, map: P.map, date: P.date, firstRowNo: P.hr + 2, mode: P.mode }); pending = null; closeModal(); tab = 'plan'; render(); toast((up.mode === 'planned' ? 'ล็อกงานตามชื่อช่าง ' + (up.planned ? up.planned.locked : 0) + ' ใบ · ' : '') + 'นำเข้า ' + up.jobs + ' ใบงาน (ใหม่ ' + up.new + ', เปลี่ยน ' + up.changed + ', ซ้ำ ' + up.dup + ') · จัดลงตาราง ' + up.assigned + ' ใบ, จัดไม่ได้ ' + up.unassigned + ', รอตรวจสอบ ' + up.review, 'ok'); }
 };
+function closeSp() { const p = document.getElementById('spPanel'); if (p) p.remove(); document.removeEventListener('mousedown', spOut); }
+function spOut(e) { if (!e.target.closest('#spPanel') && !e.target.closest('.spbtn')) closeSp(); }
+function syncSpBtns() { document.querySelectorAll('select.spsel').forEach(s => { const b = s.parentElement.querySelector('.spbtn'); if (b) b.textContent = (s.options[s.selectedIndex] || {}).textContent + ' ▾'; }); }
 function afterExcludeChange() { Object.keys(S.plans).forEach(d => { if (S.plans[d] && S.plans[d].status !== 'cancelled') { Object.keys(S.plans[d].assign).forEach(k => { if (S.jobs[k] && isExcluded(S.jobs[k])) delete S.plans[d].assign[k]; }); if (jobsOn(d).length) replan(d, 'เปลี่ยนรายการจังหวัดที่ตัดทิ้ง'); } }); save(); render(); toast('อัปเดตรายการจังหวัดที่ตัดทิ้งแล้ว', 'ok'); }
 function pushUndoSimple() { /* การแก้ Master Data ไม่อยู่ในประวัติย้อนกลับ */ }
 function reparseAll() { Object.values(S.jobs).forEach(j => { const r = parseDistrict(j.address, S.aliases); j.dName = r.name; j.dHow = r.how; j.dProv = r.prov || null; j.dNoRef = !!r.noRef; }); Object.keys(S.plans).forEach(d => { if (!isFrozen(S.plans[d]) && jobsOn(d).length) replan(d, 'อัปเดตการแปลงเขต'); }); }
