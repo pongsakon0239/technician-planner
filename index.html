@@ -655,8 +655,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '35.0';
+const APP_VERSION = '35.1';
 const CHANGELOG = [
+  ['35.1', '2026-12-04', 'โปรแกรม 1: ลบเมนู "งานที่จัดไม่ได้" ออก (รายการงานที่จัดไม่ได้ยังดูได้ในแผงพับใต้ตารางแพลน และในชีต Unassigned ตอนส่งออก Excel)'],
   ['35.0', '2026-12-04', 'โปรแกรม 1: ย้าย "สรุปรายการงานแจ้งบริษัทต้นทาง" ไปเมนูใหม่ "แจ้งบริษัทต้นทาง" ถัดจาก "งานที่จัดไม่ได้" · แสดงทันทีจากงานในแพลน (ไม่ต้องยืนยันแพลน) · เพิ่ม/ลบทีมที่ไม่ต้องการแจ้งได้ (จำถาวร)'],
   ['34.15', '2026-12-04', 'ทุกโปรแกรม: เพิ่มปุ่มสลับโหมด อัตโนมัติ/สว่าง/มืด ลอยมุมซ้ายล่าง จำค่าไว้ในเบราว์เซอร์'],
   ['34.14', '2026-12-04', 'โปรแกรม 1 ตารางแพลน: ดรอปดาว "งานแรกวันนี้" มีช่องพิมพ์ค้นหาเขต (กด Enter เลือกรายการแรกที่ตรง) ยังแสดงเขต+จำนวนงาน+ระยะห่างเหมือนเดิม'],
@@ -1838,7 +1839,7 @@ function renderSaved() {
 window.onSaved = renderSaved;
 function renderTabs(a) {
   const c = a ? a.counts : { unassigned: 0, review: 0 };
-  const T = [['plan', 'แพลนช่าง'], ['unassigned', 'งานที่จัดไม่ได้ (' + (a ? a.unassigned.length : 0) + ')'], ['co', 'แจ้งบริษัทต้นทาง' + (a && companyGroups(a.date) ? ' (' + companyGroups(a.date).length + ')' : '')], ['review', 'รอตรวจสอบ (' + (a ? a.review.length : 0) + ')'], ['double', 'Double-Up / Bundled'], ['travel', 'ระยะทาง'], ['map', 'แผนที่เส้นทาง'], ['history', 'ประวัติ / การเปลี่ยนแปลง'], ['master', 'Master Data'], ['settings', 'ตั้งค่า / สำรองข้อมูล']];
+  const T = [['plan', 'แพลนช่าง'], ['co', 'แจ้งบริษัทต้นทาง' + (a && companyGroups(a.date) ? ' (' + companyGroups(a.date).length + ')' : '')], ['review', 'รอตรวจสอบ (' + (a ? a.review.length : 0) + ')'], ['double', 'Double-Up / Bundled'], ['travel', 'ระยะทาง'], ['map', 'แผนที่เส้นทาง'], ['history', 'ประวัติ / การเปลี่ยนแปลง'], ['master', 'Master Data'], ['settings', 'ตั้งค่า / สำรองข้อมูล']];
   $('tabs').innerHTML = T.map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" class="' + (tab === k ? 'on' : '') + '" data-act="tab" data-tab="' + k + '">' + h(l) + '</button>').join('');
 }
 
@@ -1848,7 +1849,6 @@ function render() {
   renderHeader(); renderTabs(a);
   let html = '';
   if (tab === 'plan') html = viewPlan(a);
-  else if (tab === 'unassigned') html = viewList(a, 'unassigned');
   else if (tab === 'co') html = viewCo(a);
   else if (tab === 'review') html = viewList(a, 'review');
   else if (tab === 'double') html = viewDouble(a);
