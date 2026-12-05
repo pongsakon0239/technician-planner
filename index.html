@@ -329,6 +329,16 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 
 .p5 .tscroll th.cpcol,.p5 .tscroll td.cpcol{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:2px 0 0 var(--line-strong);white-space:nowrap}
 .p5 .tscroll tr.copied td.cpcol{background:#fef9c3}
+
+.p5tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 12px}
+.p5tab{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 14px;border-radius:14px;border:2px solid var(--line-strong);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;transition:transform .12s,box-shadow .12s,border-color .12s,background .12s}
+.p5tab .tn{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;background:var(--fill);color:var(--ink);border:2px solid var(--line-strong)}
+.p5tab .tt{display:flex;flex-direction:column;min-width:0;line-height:1.3}.p5tab .tt b{font-size:15px}.p5tab .tt small{font-size:12px;color:var(--muted)}
+.p5tab:hover{border-color:#dc2626;transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.p5tab:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.p5tab.primary{background:linear-gradient(135deg,#dc2626,#b91c1c);border-color:#991b1b;color:#fff;box-shadow:0 6px 18px rgba(185,28,28,.35)}
+.p5tab.primary .tn{background:#fff;color:#b91c1c;border-color:#fff}.p5tab.primary .tt small{color:rgba(255,255,255,.88)}
+@media(max-width:760px){.p5tabs{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -505,7 +515,12 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
     <label style="display:flex;gap:6px;align-items:center;margin:10px 0;font-size:13px"><input type="checkbox" id="p5hdr"> แถวแรกเป็นหัวตาราง (ไม่นับเป็นใบงาน)</label>
     <div class="maps" id="p5maps"></div></details></section>
   <section id="p5out">
-    <div class="tools" role="tablist" aria-label="เลือกหน้าแสดงผล"><button class="btn primary" id="p5v1" role="tab" data-p5v="1">1 · เก็บข้อมูลลงชีต</button><button class="btn" id="p5v2" role="tab" data-p5v="2">2 · นำข้อมูลไปแจ้งทีมพื้นที่</button><button class="btn" id="p5v3" role="tab" data-p5v="3">3 · นำข้อมูลทำรีพอทหัวหน้า</button><span class="grow" style="flex:1"></span>
+    <div class="p5tabs" role="tablist" aria-label="เลือกหน้าแสดงผล">
+      <button class="p5tab primary" id="p5v1" role="tab" data-p5v="1"><span class="tn">1</span><span class="tt"><b>เก็บข้อมูลลงชีต</b><small>คัดลอกไปวางใน Excel</small></span></button>
+      <button class="p5tab" id="p5v2" role="tab" data-p5v="2"><span class="tn">2</span><span class="tt"><b>แจ้งทีมพื้นที่</b><small>ข้อความแยกตามบริษัท</small></span></button>
+      <button class="p5tab" id="p5v3" role="tab" data-p5v="3"><span class="tn">3</span><span class="tt"><b>ทำรีพอทหัวหน้า</b><small>วางแถวจากชีตแล้วจัดข้อความ</small></span></button>
+    </div>
+    <div class="tools"><span class="grow" style="flex:1"></span>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="p5only" checked> เฉพาะ Task Status = Failed</label></div>
     <div class="tools"><input type="search" id="p5q" placeholder="ค้นหา Access Number / Request No. / ลูกค้า" style="min-width:260px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink)"><label class="muted" style="font-size:13px">ทีม <select id="p5team"></select></label></div>
     <div id="p5body"></div>
@@ -659,8 +674,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '35.5';
+const APP_VERSION = '35.6';
 const CHANGELOG = [
+  ['35.6', '2026-12-05', 'โปรแกรม 5: ปรับแถบเลือกหน้า 1/2/3 ให้เด่นชัด เป็นการ์ดมีเลขกลมและคำอธิบายใต้ชื่อ หน้าที่เลือกอยู่เป็นสีแดงเข้ม'],
   ['35.5', '2026-12-05', 'โปรแกรม 5 หน้า 1: ย้ายปุ่มคัดลอก (ต่อแถวและคัดลอกทั้งหมด) ไปคอลัมน์ซ้ายสุด และตรึงไว้ ไม่หายเมื่อเลื่อนตารางไปทางขวา'],
   ['35.4', '2026-12-05', 'โปรแกรม 5: เอากล่องวางข้อมูล/ปุ่ม "อ่านข้อมูลที่วาง" ออก (ใช้อัปโหลดไฟล์อย่างเดียว)'],
   ['35.3', '2026-12-04', 'โปรแกรม 1 รายละเอียดใบงาน: เพิ่มปุ่มคัดลอกข้างข้อความช่องแพลน (เช่น s4/8801621461/ทุ่งครุ/15:00:00)'],
