@@ -492,9 +492,8 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 <div id="p5" class="page p2 p5" hidden>
   <div class="ptop"><a class="homebtn" href="#">← หน้าแรก</a><h1>ติดตามใบงาน Failed</h1><span class="grow"></span><span class="muted" id="p5count"></span><button class="btn danger" id="p5clear" title="ล้างไฟล์และข้อมูลที่แสดงอยู่ทั้งหมด">🗑 ล้างข้อมูล</button></div>
   <section class="panel"><h2>① นำเข้าไฟล์ Excel / CSV</h2>
-    <div class="grid2">
+    <div>
       <div><div class="drop" id="p5drop" tabindex="0" role="button">ลากไฟล์ Excel / CSV มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์ (.xlsx .xls .csv)</div><input type="file" id="p5file" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div>
-      <div><textarea id="p5paste" placeholder="หรือวางข้อมูลดิบที่คัดลอกจาก Excel (คั่นด้วย Tab) พร้อมหัวตาราง"></textarea><div class="tools" style="margin-top:6px"><button class="btn small" id="p5pasteGo">อ่านข้อมูลที่วาง</button></div></div>
     </div>
     <div id="p5fileinfo" class="muted" style="margin-top:8px"></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">โปรแกรมนี้ไม่บันทึกข้อมูลลูกค้าไว้ในเครื่องหรือส่งออกไปที่ใด (อยู่ในหน้าจอจนกว่าจะปิดหรือรีเฟรช)</p>
@@ -657,8 +656,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '35.3';
+const APP_VERSION = '35.4';
 const CHANGELOG = [
+  ['35.4', '2026-12-05', 'โปรแกรม 5: เอากล่องวางข้อมูล/ปุ่ม "อ่านข้อมูลที่วาง" ออก (ใช้อัปโหลดไฟล์อย่างเดียว)'],
   ['35.3', '2026-12-04', 'โปรแกรม 1 รายละเอียดใบงาน: เพิ่มปุ่มคัดลอกข้างข้อความช่องแพลน (เช่น s4/8801621461/ทุ่งครุ/15:00:00)'],
   ['35.2', '2026-12-04', 'โปรแกรม 1 รายละเอียดใบงาน: เพิ่มปุ่ม "เพิ่มลงรายการ Title ทีมใหญ่" ที่ช่อง Title และ "เพิ่มลงรายการแพ็กเกจที่คัดออก" ที่ช่อง Service Package Name (กดแล้วบันทึกถาวรและจัดแพลนใหม่ทันที)'],
   ['35.1', '2026-12-04', 'โปรแกรม 1: ลบเมนู "งานที่จัดไม่ได้" ออก (รายการงานที่จัดไม่ได้ยังดูได้ในแผงพับใต้ตารางแพลน และในชีต Unassigned ตอนส่งออก Excel)'],
@@ -3258,7 +3258,7 @@ const P5 = (() => {
   function init() {
     $$('p5clear').addEventListener('click', () => {
       raw = []; recs = []; map = {}; hasHdr = false; srcName = ''; lastCopied = null; view = 1;
-      $$('p5paste').value = ''; $$('p5q').value = ''; $$('p5team').innerHTML = ''; $$('p5only').checked = true; $$('p5fileinfo').textContent = '';
+      $$('p5q').value = ''; $$('p5team').innerHTML = ''; $$('p5only').checked = true; $$('p5fileinfo').textContent = '';
       $$('p5maps').innerHTML = ''; $$('p5mapPanel').hidden = true; $$('p5body').innerHTML = ''; $$('p5count').textContent = ''; repText = ''; render();
       toast('ล้างข้อมูลแล้ว', 'ok');
     });
@@ -3269,7 +3269,7 @@ const P5 = (() => {
     ['dragover', 'dragenter'].forEach(ev => $$('p5drop').addEventListener(ev, e => { e.preventDefault(); $$('p5drop').classList.add('over'); }));
     ['dragleave', 'drop'].forEach(ev => $$('p5drop').addEventListener(ev, e => { e.preventDefault(); $$('p5drop').classList.remove('over'); }));
     $$('p5drop').addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
-    $$('p5pasteGo').addEventListener('click', () => { const t = $$('p5paste').value.replace(/\r/g, ''); const rows = t.split('\n').filter(l => l.trim()).map(l => l.split('\t')); if (!rows.length) { toast('ยังไม่ได้วางข้อมูล', 'err'); return; } setRaw(rows, 'ข้อมูลที่วาง'); });
+    if ($$('p5pasteGo')) $$('p5pasteGo').addEventListener('click', () => { const t = $$('p5paste').value.replace(/\r/g, ''); const rows = t.split('\n').filter(l => l.trim()).map(l => l.split('\t')); if (!rows.length) { toast('ยังไม่ได้วางข้อมูล', 'err'); return; } setRaw(rows, 'ข้อมูลที่วาง'); });
     $$('p5hdr').addEventListener('change', e => { hasHdr = e.target.checked; refresh(); });
     $$('p5maps').addEventListener('change', e => { const k = e.target.dataset.p5map; if (!k) return; map[k] = +e.target.value; build(); lastCopied = null; render(); });
     ['p5q'].forEach(id => $$(id).addEventListener('input', () => { lastCopied = null; render(); })); ['p5only', 'p5team'].forEach(id => $$(id).addEventListener('change', () => { lastCopied = null; render(); }));
