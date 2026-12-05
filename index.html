@@ -326,6 +326,9 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 #coSummary .co-card.changed{border-color:#f59e0b;border-style:dashed}
 
 .exrow{margin-top:6px}
+
+.p5 .tscroll th.cpcol,.p5 .tscroll td.cpcol{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:2px 0 0 var(--line-strong);white-space:nowrap}
+.p5 .tscroll tr.copied td.cpcol{background:#fef9c3}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -656,8 +659,9 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '35.4';
+const APP_VERSION = '35.5';
 const CHANGELOG = [
+  ['35.5', '2026-12-05', 'โปรแกรม 5 หน้า 1: ย้ายปุ่มคัดลอก (ต่อแถวและคัดลอกทั้งหมด) ไปคอลัมน์ซ้ายสุด และตรึงไว้ ไม่หายเมื่อเลื่อนตารางไปทางขวา'],
   ['35.4', '2026-12-05', 'โปรแกรม 5: เอากล่องวางข้อมูล/ปุ่ม "อ่านข้อมูลที่วาง" ออก (ใช้อัปโหลดไฟล์อย่างเดียว)'],
   ['35.3', '2026-12-04', 'โปรแกรม 1 รายละเอียดใบงาน: เพิ่มปุ่มคัดลอกข้างข้อความช่องแพลน (เช่น s4/8801621461/ทุ่งครุ/15:00:00)'],
   ['35.2', '2026-12-04', 'โปรแกรม 1 รายละเอียดใบงาน: เพิ่มปุ่ม "เพิ่มลงรายการ Title ทีมใหญ่" ที่ช่อง Title และ "เพิ่มลงรายการแพ็กเกจที่คัดออก" ที่ช่อง Service Package Name (กดแล้วบันทึกถาวรและจัดแพลนใหม่ทันที)'],
@@ -3177,8 +3181,8 @@ const P5 = (() => {
   }
   const HEAD = COLS.map(c => c.th).join('\t');
   function viewSheet(list) {
-    const th = '<tr><th>#</th>' + COLS.map(c => '<th>' + esc(c.th) + '</th>').join('') + '<th><button class="btn small primary" data-p5="all">คัดลอกทั้งหมด (' + list.length + ')</button></th></tr>';
-    const rows = list.map(r => '<tr data-n="' + r.n + '" class="' + (lastCopied === 'all' || lastCopied === r.n ? 'copied' : '') + '"><td>' + r.n + '</td>' + COLS.map(c => '<td>' + esc(r.f[c.k]) + '</td>').join('') + '<td><button class="btn small" data-p5="row" data-n="' + r.n + '">' + (lastCopied === 'all' || lastCopied === r.n ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></td></tr>').join('');
+    const th = '<tr><th class="cpcol"><button class="btn small primary" data-p5="all">คัดลอกทั้งหมด (' + list.length + ')</button></th><th>#</th>' + COLS.map(c => '<th>' + esc(c.th) + '</th>').join('') + '</tr>';
+    const rows = list.map(r => '<tr data-n="' + r.n + '" class="' + (lastCopied === 'all' || lastCopied === r.n ? 'copied' : '') + '"><td class="cpcol"><button class="btn small" data-p5="row" data-n="' + r.n + '">' + (lastCopied === 'all' || lastCopied === r.n ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></td><td>' + r.n + '</td>' + COLS.map(c => '<td>' + esc(r.f[c.k]) + '</td>').join('') + '</tr>').join('');
     return '<div class="tools"><button class="btn small" data-p5="allhead">คัดลอกทั้งหมดพร้อมหัวตาราง</button><span class="muted" style="font-size:12px">คัดลอกแล้วกด Ctrl+V ในชีต Excel ได้ทันที (คั่นด้วย Tab ตามลำดับคอลัมน์ข้างล่าง) · ช่องที่ไม่มีข้อมูลในไฟล์ถูกเว้นว่างไว้ ไม่เดาข้อมูล</span></div><div class="tscroll"><table class="data" id="p5tbl"><thead>' + th + '</thead><tbody>' + (rows || '<tr><td colspan="' + (COLS.length + 2) + '" class="muted">ไม่พบใบงานตามเงื่อนไข</td></tr>') + '</tbody></table></div>';
   }
   const NHEAD = 'รบกวนตรวจสอบใบงานที่อยู่ในสถานะ Failed ครับ';
