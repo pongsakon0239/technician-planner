@@ -690,9 +690,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '36.0';
+const APP_VERSION = '36.1';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['36.1', '2026-12-07', 'โปรแกรม 5: ตัวกรองวัน/เวลาเพิ่มการเลือกช่วงเวลา (จาก–ถึง) และช่วงวัน'],
   ['36.0', '2026-12-07', 'โปรแกรม 5: เพิ่มตัวกรองหลังอัปโหลด — คัดทีม/คีย์เวิร์ดออก (เลือก พิมพ์ ลบ แก้ไขได้ จำไว้ในเครื่อง) และเลือกแสดงวัน/เวลางานตาม Plan Arrival Time (ติ๊กออกเพื่อซ่อน มีปุ่มเฉพาะวันนี้/พรุ่งนี้)'],
   ['35.9', '2026-12-07', 'โปรแกรม 5 หน้า 3: ปุ่มคัดลอกอยู่ซ้ายของแต่ละชุด · คัดลอกรวมทุกชุดคั่นด้วยบรรทัดว่าง + เส้น -------------- แล้วขึ้นบรรทัดใหม่'],
   ['35.8', '2026-12-05', 'แก้บั๊ก: เครื่องที่มีข้อมูลเดิมอยู่แล้วไม่ได้รับรายการ Title/แพ็กเกจที่ฝังไว้ (โค้ดโหลดข้อมูลออกก่อนขั้นรวมรายการ) — ตอนนี้รวมให้ครบ และใช้รายการที่บันทึกแยกด้วย'],
@@ -3208,12 +3209,13 @@ const P5 = (() => {
 
   /* ===== ตัวกรองหลังอัปโหลด: คัดทีม/คีย์เวิร์ดออก + เลือกวัน/เวลา (อิง Plan Arrival Time) ===== */
   let exList = []; try { exList = JSON.parse(localStorage.getItem('tp_p5_ex') || '[]').filter(x => typeof x === 'string'); } catch (e) {}
-  const hideD = new Set(), hideT = new Set();
+  const hideD = new Set(), hideT = new Set(), rng = { d0: '', d1: '', t0: '', t1: '' };
   const nz = s => String(s || '').replace(/\s+/g, '').toLowerCase();
   const saveEx = () => { try { localStorage.setItem('tp_p5_ex', JSON.stringify(exList)); } catch (e) {} };
   function planParts(r) { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(fmtDT(r.f.plan)); return m ? { d: m[1] + '-' + m[2] + '-' + m[3], t: m[4] != null ? String(m[4]).padStart(2, '0') + ':' + m[5] : '' } : { d: '', t: '' }; }
   const exMatch = r => { const t = nz(r.f.team); return exList.some(k => nz(k) && t.includes(nz(k))); };
-  const dtHidden = r => { const q = planParts(r); return hideD.has(q.d) || hideT.has(q.t); };
+  const dtHidden = r => { const q = planParts(r); if (hideD.has(q.d) || hideT.has(q.t)) return true; if ((rng.d0 || rng.d1) && (!q.d || (rng.d0 && q.d < rng.d0) || (rng.d1 && q.d > rng.d1))) return true; if ((rng.t0 || rng.t1) && (!q.t || (rng.t0 && q.t < rng.t0) || (rng.t1 && q.t > rng.t1))) return true; return false; };
+  const rngOn = () => !!(rng.d0 || rng.d1 || rng.t0 || rng.t1);
   function dayLabel(d) {
     if (!d) return '(ไม่มีวันเวลา)'; const n = new Date(), p = x => String(x).padStart(2, '0'), ds = x => x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate());
     const t1 = new Date(n), y1 = new Date(n); t1.setDate(n.getDate() + 1); y1.setDate(n.getDate() - 1);
@@ -3232,8 +3234,9 @@ const P5 = (() => {
       '<div class="frow"><input type="text" id="p5exTxt" placeholder="หรือพิมพ์ชื่อทีม / คีย์เวิร์ด แล้วกด Enter" style="flex:1;min-width:200px"><button class="btn small primary" data-flt="exAddTxt">+ เพิ่ม</button></div>' +
       '<div class="fchips">' + (exList.length ? exList.map((k, i) => '<span class="fchip"><button class="fedit" data-flt="exEdit" data-i="' + i + '" title="คลิกเพื่อแก้ไข">' + esc(k) + '</button><button class="fdel" data-flt="exDel" data-i="' + i + '" aria-label="ลบ ' + esc(k) + '">✕</button></span>').join('') : '<span class="muted small">ยังไม่มีรายการ — ทุกทีมแสดงอยู่</span>') + '</div>' +
       (exList.length ? '<button class="btn small" data-flt="exClear">ลบทั้งหมด</button>' : '') + '</div></details>' +
-      '<details class="fdt"' + (was ? ' open' : '') + '><summary>📅 วัน/เวลางาน' + (hideD.size + hideT.size ? ' <b>· ซ่อนบางส่วน</b>' : ' · แสดงทั้งหมด') + (nDt ? ' · ซ่อน ' + nDt + ' ใบงาน' : '') + '</summary><div class="fpanel">' +
-      '<p class="muted small" style="margin:0 0 8px">อิง Plan Arrival Time · ติ๊กออกเพื่อซ่อนวัน/เวลานั้น</p>' +
+      '<details class="fdt"' + (was ? ' open' : '') + '><summary>📅 วัน/เวลางาน' + (hideD.size + hideT.size || rngOn() ? ' <b>· ซ่อนบางส่วน</b>' : ' · แสดงทั้งหมด') + (nDt ? ' · ซ่อน ' + nDt + ' ใบงาน' : '') + '</summary><div class="fpanel">' +
+      '<p class="muted small" style="margin:0 0 8px">อิง Plan Arrival Time · ติ๊กออกเพื่อซ่อนวัน/เวลานั้น หรือกำหนดช่วงด้านล่าง (รวมค่าต้นและปลายช่วง · เว้นว่างช่องใดคือไม่จำกัดด้านนั้น)</p>' +
+      '<div class="frow"><b>ช่วงเวลา</b> จาก <input type="time" data-rng="t0" value="' + rng.t0 + '"> ถึง <input type="time" data-rng="t1" value="' + rng.t1 + '"><b style="margin-left:12px">ช่วงวัน</b> จาก <input type="date" data-rng="d0" value="' + rng.d0 + '"> ถึง <input type="date" data-rng="d1" value="' + rng.d1 + '"><button class="btn small" data-flt="rngClear">ล้างช่วง</button></div>' +
       '<div class="frow"><button class="btn small" data-flt="dAll">แสดงทั้งหมด</button><button class="btn small" data-flt="dOnly" data-v="tomorrow">เฉพาะพรุ่งนี้</button><button class="btn small" data-flt="dOnly" data-v="today">เฉพาะวันนี้</button></div>' +
       '<div class="fcols"><div><b>วัน</b>' + (ds.map(d => chk('d', d, dayLabel(d), dc[d], hideD.has(d))).join('') || '<span class="muted small">—</span>') + '</div><div><b>เวลา</b>' + (ts.map(t => chk('t', t, t || '(ไม่มีเวลา)', tc[t], hideT.has(t))).join('') || '<span class="muted small">—</span>') + '</div></div></div></details></div>';
   }
@@ -3244,11 +3247,12 @@ const P5 = (() => {
     else if (a === 'exDel') { exList.splice(+b.dataset.i, 1); saveEx(); }
     else if (a === 'exEdit') { const v = exList[+b.dataset.i]; exList.splice(+b.dataset.i, 1); saveEx(); lastCopied = null; render(); const t = $$('p5exTxt'); t.value = v; t.focus(); return; }
     else if (a === 'exClear') { exList = []; saveEx(); }
-    else if (a === 'dAll') { hideD.clear(); hideT.clear(); }
-    else if (a === 'dOnly') { const n = new Date(), p = x => String(x).padStart(2, '0'); if (b.dataset.v === 'tomorrow') n.setDate(n.getDate() + 1); const want = n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); hideD.clear(); hideT.clear(); recs.forEach(r => { const q = planParts(r); if (q.d !== want) hideD.add(q.d); }); }
+    else if (a === 'dAll') { hideD.clear(); hideT.clear(); rng.d0 = rng.d1 = rng.t0 = rng.t1 = ''; }
+    else if (a === 'rngClear') { rng.d0 = rng.d1 = rng.t0 = rng.t1 = ''; }
+    else if (a === 'dOnly') { const n = new Date(), p = x => String(x).padStart(2, '0'); if (b.dataset.v === 'tomorrow') n.setDate(n.getDate() + 1); const want = n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); hideD.clear(); hideT.clear(); rng.d0 = rng.d1 = rng.t0 = rng.t1 = ''; recs.forEach(r => { const q = planParts(r); if (q.d !== want) hideD.add(q.d); }); }
     else return; lastCopied = null; render();
   }
-  function fltChange(e) { const i = e.target; if (!i.dataset || !i.dataset.flt || i.tagName !== 'INPUT') return; const s = i.dataset.flt === 'd' ? hideD : hideT; if (i.checked) s.delete(i.dataset.v); else s.add(i.dataset.v); lastCopied = null; render(); }
+  function fltChange(e) { const i = e.target; if (i.dataset && i.dataset.rng) { rng[i.dataset.rng] = i.value; lastCopied = null; render(); return; } if (!i.dataset || !i.dataset.flt || i.tagName !== 'INPUT') return; const s = i.dataset.flt === 'd' ? hideD : hideT; if (i.checked) s.delete(i.dataset.v); else s.add(i.dataset.v); lastCopied = null; render(); }
   function teamList() {
     const base = recs.filter(r => !($$('p5only').checked && hasStatus()) || r.failed), cnt = {}; base.forEach(r => { if (r.f.team) cnt[r.f.team] = (cnt[r.f.team] || 0) + 1; });
     const sel = $$('p5team'), cur = sel.value, t = Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'th'));
@@ -3344,7 +3348,7 @@ const P5 = (() => {
   }
   function init() {
     $$('p5clear').addEventListener('click', () => {
-      hideD.clear(); hideT.clear(); raw = []; recs = []; map = {}; hasHdr = false; srcName = ''; lastCopied = null; view = 1;
+      hideD.clear(); hideT.clear(); rng.d0 = rng.d1 = rng.t0 = rng.t1 = ''; raw = []; recs = []; map = {}; hasHdr = false; srcName = ''; lastCopied = null; view = 1;
       $$('p5q').value = ''; $$('p5team').innerHTML = ''; $$('p5only').checked = true; $$('p5fileinfo').textContent = '';
       $$('p5maps').innerHTML = ''; $$('p5mapPanel').hidden = true; $$('p5body').innerHTML = ''; $$('p5count').textContent = ''; repText = ''; render();
       toast('ล้างข้อมูลแล้ว', 'ok');
