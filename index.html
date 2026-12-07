@@ -526,6 +526,7 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
     <div id="p5fileinfo" class="muted" style="margin-top:8px"></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">โปรแกรมนี้ไม่บันทึกข้อมูลลูกค้าไว้ในเครื่องหรือส่งออกไปที่ใด (อยู่ในหน้าจอจนกว่าจะปิดหรือรีเฟรช)</p>
   </section>
+  <div id="p5flt" class="p5flt" hidden></div>
   <section class="panel" id="p5mapPanel" hidden><details><summary style="cursor:pointer;font-weight:700">② ตรวจสอบการจับคู่คอลัมน์ <span class="muted" style="font-weight:400">(กดเพื่อดู/ปรับ — ช่องที่ไม่มีข้อมูลในไฟล์จะเว้นว่าง)</span></summary>
     <label style="display:flex;gap:6px;align-items:center;margin:10px 0;font-size:13px"><input type="checkbox" id="p5hdr"> แถวแรกเป็นหัวตาราง (ไม่นับเป็นใบงาน)</label>
     <div class="maps" id="p5maps"></div></details></section>
@@ -538,7 +539,6 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
     <div class="tools"><span class="grow" style="flex:1"></span>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="p5only" checked> เฉพาะ Task Status = Failed</label></div>
     <div class="tools"><input type="search" id="p5q" placeholder="ค้นหา Access Number / Request No. / ลูกค้า" style="min-width:260px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink)"><label class="muted" style="font-size:13px">ทีม <select id="p5team"></select></label></div>
-    <div id="p5flt" class="p5flt"></div>
     <div id="p5body"></div>
   </section>
 </div>
@@ -690,9 +690,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '36.3';
+const APP_VERSION = '36.4';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['36.4', '2026-12-07', 'โปรแกรม 5: ย้ายแถบตัวกรอง (คัดทีมออก / วัน-เวลางาน) ไปอยู่ใต้ช่องอัปโหลด เหนือ ② ตรวจสอบการจับคู่คอลัมน์'],
   ['36.3', '2026-12-07', 'โปรแกรม 5 เมนู 2: กลับเป็นรูปแบบเดิม (ชื่อทีมเต็ม / Access | Request No. | Plan) แต่แสดงเฉพาะใบงานที่มีเลขที่ใบงานอยู่ในเมนู 3'],
   ['36.2', '2026-12-07', 'โปรแกรม 5 เมนู 2: ข้อมูลงานแต่ละใบใช้รูปแบบเดียวกับเมนู 3 อ้างอิงตามเลขที่ใบงาน (ใช้ข้อมูลที่วางในเมนู 3 ถ้ามี) คั่นแต่ละใบงานด้วยเส้น'],
   ['36.1', '2026-12-07', 'โปรแกรม 5: ตัวกรองวัน/เวลาเพิ่มการเลือกช่วงเวลา (จาก–ถึง) และช่วงวัน'],
@@ -3224,7 +3225,7 @@ const P5 = (() => {
     const tag = d === ds(n) ? ' · วันนี้' : d === ds(t1) ? ' · พรุ่งนี้' : d === ds(y1) ? ' · เมื่อวาน' : ''; return d + tag;
   }
   function renderFlt() {
-    const box = $$('p5flt'); if (!box) return; const was = box.querySelector('details.fdt') && box.querySelector('details.fdt').open, wasEx = box.querySelector('details.fex') && box.querySelector('details.fex').open;
+    const box = $$('p5flt'); if (!box) return; box.hidden = !recs.length; const was = box.querySelector('details.fdt') && box.querySelector('details.fdt').open, wasEx = box.querySelector('details.fex') && box.querySelector('details.fex').open;
     const base = recs.filter(r => !($$('p5only').checked && hasStatus()) || r.failed), dc = {}, tc = {};
     base.forEach(r => { const q = planParts(r); dc[q.d] = (dc[q.d] || 0) + 1; tc[q.t] = (tc[q.t] || 0) + 1; });
     const ds = Object.keys(dc).sort(), ts = Object.keys(tc).sort(), teams = [...new Set(base.map(r => r.f.team).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
