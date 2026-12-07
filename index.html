@@ -690,9 +690,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '36.1';
+const APP_VERSION = '36.2';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['36.2', '2026-12-07', 'โปรแกรม 5 เมนู 2: ข้อมูลงานแต่ละใบใช้รูปแบบเดียวกับเมนู 3 อ้างอิงตามเลขที่ใบงาน (ใช้ข้อมูลที่วางในเมนู 3 ถ้ามี) คั่นแต่ละใบงานด้วยเส้น'],
   ['36.1', '2026-12-07', 'โปรแกรม 5: ตัวกรองวัน/เวลาเพิ่มการเลือกช่วงเวลา (จาก–ถึง) และช่วงวัน'],
   ['36.0', '2026-12-07', 'โปรแกรม 5: เพิ่มตัวกรองหลังอัปโหลด — คัดทีม/คีย์เวิร์ดออก (เลือก พิมพ์ ลบ แก้ไขได้ จำไว้ในเครื่อง) และเลือกแสดงวัน/เวลางานตาม Plan Arrival Time (ติ๊กออกเพื่อซ่อน มีปุ่มเฉพาะวันนี้/พรุ่งนี้)'],
   ['35.9', '2026-12-07', 'โปรแกรม 5 หน้า 3: ปุ่มคัดลอกอยู่ซ้ายของแต่ละชุด · คัดลอกรวมทุกชุดคั่นด้วยบรรทัดว่าง + เส้น -------------- แล้วขึ้นบรรทัดใหม่'],
@@ -3273,12 +3274,19 @@ const P5 = (() => {
   }
   const NHEAD = 'รบกวนตรวจสอบใบงานที่อยู่ในสถานะ Failed ครับ';
   const coName = t => { const i = String(t || '').lastIndexOf(' - '); return t ? (i >= 0 ? t.slice(i + 3).trim() : t) : '(ไม่มีทีม)'; };
-  const bodyText = (team, rows) => coName(team) + '\n' + rows.map(r => [r.f.acc, r.f.req, r.f.plan, r.f.reason].filter(Boolean).join(' | ')).join('\n');
+  // รูปแบบข้อมูลงานเดียวกับหน้า 3 อ้างอิงตามเลขที่ใบงาน: ถ้าหน้า 3 มีแถวที่วางไว้ตรง Request No. ใช้ข้อความนั้น ไม่เช่นนั้นสร้างจากไฟล์ที่อัปโหลด
+  function jobBlock(r, pasted) {
+    const j = pasted.get(kn(r.f.req)); if (j) return j.text;
+    const hist = [fmtDT(r.f.failTime), r.f.reason].filter(Boolean).join(' ');
+    const lines = ['Siebel Request No.' + r.f.req, 'FibreNet ID ' + r.f.acc, r.f.symptom, 'Create Date ' + fmtDT(r.f.create), 'Plan Arrival Time ' + (r.f.plan ? toSheetDT(r.f.plan) : ''), r.f.team]; if (hist) lines.push(hist); return lines.join('\n');
+  }
+  const pastedMap = () => { const m = new Map(); try { repJobs().forEach(j => { const k = kn(j.f.req); if (k && !m.has(k)) m.set(k, j); }); } catch (e) {} return m; };
+  const bodyText = (team, rows) => { const pm = pastedMap(); return coName(team) + '\n' + rows.map(r => jobBlock(r, pm)).join('\n\n--------------\n'); };
   const teamText = (team, rows) => NHEAD + '\n\n' + bodyText(team, rows);
   function teamGroups(list) { const g = {}; list.forEach(r => { (g[r.f.team || ''] = g[r.f.team || ''] || []).push(r); }); return Object.keys(g).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'th')).map(t => ({ team: t, rows: g[t], text: teamText(t, g[t]), body: bodyText(t, g[t]) })); }
   function viewNotify(list) {
     const gs = teamGroups(list);
-    let o = '<div class="banner warn" style="margin-bottom:10px">ข้อมูลงานแต่ละบรรทัดเป็นรูปแบบเริ่มต้นชั่วคราว (Access Number | Request No. | Plan Arrival Time | Fail Reason) — จะปรับให้ตรงตัวอย่างที่คุณส่งให้</div><div class="tools"><button class="btn small primary" data-p5="notifyAll">คัดลอกทั้งหมด (' + list.length + ' ใบงาน)</button></div>';
+    let o = '<p class="muted" style="font-size:12px;margin:0 0 8px">ข้อมูลงานใช้รูปแบบเดียวกับเมนู 3 อ้างอิงตามเลขที่ใบงาน: ถ้าวางแถวจากชีตในเมนู 3 ไว้แล้วจะใช้ข้อมูลนั้น (เช่น Fail Reason / เวลาที่ตก Fail) ถ้าไม่มีจะใช้ข้อมูลจากไฟล์ที่อัปโหลด</p><div class="tools"><button class="btn small primary" data-p5="notifyAll">คัดลอกทั้งหมด (' + list.length + ' ใบงาน)</button></div>';
     return o + (gs.map((x, i) => '<div class="job ' + (lastCopied === 't' + i || lastCopied === 'all' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(x.team || '(ไม่มีทีม)') + '</b><span class="muted">' + x.rows.length + ' งาน</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="team" data-i="' + i + '">' + (lastCopied === 't' + i || lastCopied === 'all' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(x.text) + '</pre></div></div>').join('') || '<p class="muted">ไม่พบใบงานตามเงื่อนไข</p>');
   }
   // หน้า 3: รีพอทหัวหน้า — วางแถวที่กรอกเสร็จแล้วจากชีต (คั่น Tab ตามลำดับคอลัมน์หน้า 1) แล้วจัดเป็นข้อความรายงาน
