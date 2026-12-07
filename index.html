@@ -674,9 +674,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '35.8';
+const APP_VERSION = '35.9';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['35.9', '2026-12-07', 'โปรแกรม 5 หน้า 3: ปุ่มคัดลอกอยู่ซ้ายของแต่ละชุด · คัดลอกรวมทุกชุดคั่นด้วยบรรทัดว่าง + เส้น -------------- แล้วขึ้นบรรทัดใหม่'],
   ['35.8', '2026-12-05', 'แก้บั๊ก: เครื่องที่มีข้อมูลเดิมอยู่แล้วไม่ได้รับรายการ Title/แพ็กเกจที่ฝังไว้ (โค้ดโหลดข้อมูลออกก่อนขั้นรวมรายการ) — ตอนนี้รวมให้ครบ และใช้รายการที่บันทึกแยกด้วย'],
   ['35.7', '2026-12-05', 'ฝังรายการ Title ทีมใหญ่ (127 รายการไม่ซ้ำ) และแพ็กเกจที่คัดออก (51 รายการไม่ซ้ำ) เป็นค่าตั้งต้นถาวรในโปรแกรม — รวมเข้าเครื่องอัตโนมัติครั้งเดียว ไม่ลบรายการที่ผู้ใช้เพิ่มเอง'],
   ['35.6', '2026-12-05', 'โปรแกรม 5: ปรับแถบเลือกหน้า 1/2/3 ให้เด่นชัด เป็นการ์ดมีเลขกลมและคำอธิบายใต้ชื่อ หน้าที่เลือกอยู่เป็นสีแดงเข้ม'],
@@ -3245,11 +3246,12 @@ const P5 = (() => {
     });
     return out;
   }
+  const REP_SEP = '\n\n--------------\n';
   function repOut() {
     const js = repJobs(); if (!js.length) return '<p class="muted">วางข้อมูลในกล่องด้านบน แล้วระบบจะจัดข้อความให้ที่นี่</p>';
     const missJ = js.filter(j => !j.hasCreate), miss = missJ.length, why = !recs.length ? 'ยังไม่ได้อัปโหลดไฟล์ในข้อ ①' : (map.create == null || map.create < 0) ? 'ไฟล์ไม่มีคอลัมน์ Create Time (เลือกคอลัมน์ในข้อ ② ได้)' : 'ไม่พบ Request No. / Access Number นี้ในไฟล์ หรือช่อง Create Time ของแถวนั้นว่าง';
-    return (miss ? '<div class="banner warn" style="margin-top:10px">' + miss + ' ใบงานไม่มี Create Date — ' + why + ' จึงเว้นว่างไว้: ' + esc(missJ.map(j => j.f.req || j.f.acc).join(', ')) + '</div>' : '') + '<div class="tools"><button class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted" style="font-size:12px">แต่ละใบงานคั่นด้วยบรรทัดว่าง · ปุ่มในแต่ละชุดคัดลอกเฉพาะใบงานนั้น</span></div>' +
-      js.map((j, i) => '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '" style="margin-top:10px"><header><b>' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted">' + esc(j.f.acc) + '</span><span class="grow" style="flex:1"></span><button class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button></header><div class="col"><pre>' + esc(j.text) + '</pre></div></div>').join('');
+    return (miss ? '<div class="banner warn" style="margin-top:10px">' + miss + ' ใบงานไม่มี Create Date — ' + why + ' จึงเว้นว่างไว้: ' + esc(missJ.map(j => j.f.req || j.f.acc).join(', ')) + '</div>' : '') + '<div class="tools"><button class="btn small primary" data-p5="repAll">คัดลอกรวมทุกชุด (' + js.length + ' ใบงาน)</button><span class="muted" style="font-size:12px">ตอนคัดลอกรวม แต่ละชุดคั่นด้วยบรรทัดว่าง + เส้น -------------- แล้วขึ้นบรรทัดใหม่ · ปุ่มคัดลอกอยู่ซ้ายของแต่ละชุด คัดลอกเฉพาะใบงานนั้น</span></div>' +
+      js.map((j, i) => '<div class="job ' + (lastCopied === 'r' + i || lastCopied === 'rall' ? 'copied' : '') + '" style="margin-top:10px"><header><button class="btn small primary" data-p5="rep" data-i="' + i + '">' + (lastCopied === 'r' + i || lastCopied === 'rall' ? '✓ คัดลอกแล้ว' : 'คัดลอก') + '</button><b>' + esc(j.f.req || '(ไม่มี Request No.)') + '</b><span class="muted">' + esc(j.f.acc) + '</span></header><div class="col"><pre>' + esc(j.text) + '</pre></div></div>').join('');
   }
   function viewReport() {
     return '<div class="banner warn" style="margin-bottom:10px">Create Date ดึงจากคอลัมน์ Create Time ของไฟล์ที่อัปโหลด โดยจับคู่ด้วย Request No. (ต้องอัปโหลดไฟล์ดิบไว้ในข้อ ① ก่อน) · Plan Arrival Time ใช้ค่าจากไฟล์ที่อัปโหลด (จับคู่ด้วย Request No.) แสดงแบบ dd-mm-yy hh:mm ถ้าไม่พบในไฟล์จะใช้ค่าที่วางมา · ใต้ชื่อทีมแสดง "เวลาที่ ตก Fail + Fail Reason" เฉพาะที่กรอกไว้ · วันที่แบบ dd-mm-yy จะแปลงเป็น yyyy-mm-dd</div>' +
@@ -3306,7 +3308,7 @@ const P5 = (() => {
       else if (a === 'allhead') { if (list.length && await copy(HEAD + '\n' + list.map(r => r.line).join('\n'))) { lastCopied = 'all'; render(); } }
       else if (a === 'team') { const gs = teamGroups(list), g = gs[+b.dataset.i]; if (g && await copy(g.text)) { lastCopied = 't' + b.dataset.i; render(); } }
       else if (a === 'rep') { const j = repJobs()[+b.dataset.i]; if (j && await copy(j.text)) { lastCopied = 'r' + b.dataset.i; render(); } }
-      else if (a === 'repAll') { const js = repJobs(); if (js.length && await copy(js.map(j => j.text).join('\n\n'))) { lastCopied = 'rall'; render(); } }
+      else if (a === 'repAll') { const js = repJobs(); if (js.length && await copy(js.map(j => j.text).join(REP_SEP))) { lastCopied = 'rall'; render(); } }
       else if (a === 'notifyAll') { const gs = teamGroups(list); if (gs.length && await copy(NHEAD + '\n\n' + gs.map(g => g.body).join('\n\n'))) { lastCopied = 'all'; render(); } }
     });
   }
