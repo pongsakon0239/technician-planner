@@ -690,9 +690,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '36.5';
+const APP_VERSION = '36.6';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['36.6', '2026-12-11', 'โปรแกรม 3: เมื่อ "ใบงานในไฟล์" ไม่เท่ากับ "ตรงกับแพลนแล้ว (non)" แสดงข้อความอธิบายการนับ (ใบงาน vs non) พร้อมสูตรรวมให้ครบ'],
   ['36.5', '2026-12-11', 'โปรแกรม 5: เรียงเมนูใหม่ 1 เก็บข้อมูลลงชีต · 2 ทำรีพอทหัวหน้า · 3 แจ้งทีมพื้นที่'],
   ['36.4', '2026-12-07', 'โปรแกรม 5: ย้ายแถบตัวกรอง (คัดทีมออก / วัน-เวลางาน) ไปอยู่ใต้ช่องอัปโหลด เหนือ ② ตรวจสอบการจับคู่คอลัมน์'],
   ['36.3', '2026-12-07', 'โปรแกรม 5 เมนู 2: กลับเป็นรูปแบบเดิม (ชื่อทีมเต็ม / Access | Request No. | Plan) แต่แสดงเฉพาะใบงานที่มีเลขที่ใบงานอยู่ในเมนู 3'],
@@ -2960,8 +2961,10 @@ const P3 = (() => {
     const { nw, matched, check, warn, notFound, rows } = res;
     $$('p3trk').hidden = false; $$('p3trkEmpty').hidden = true; $$('p3out').hidden = false; $$('p3count').textContent = rows.length + ' ใบงานในไฟล์ · เทียบเมื่อ ' + new Date().toTimeString().slice(0, 8);
     const nMA = nw.filter(x => x.src === 'ma').length, nOM = nw.length - nMA;
+    { const mt = matched.reduce((n, x) => n + x.G.length, 0), ct = check.reduce((n, x) => n + x.G.length, 0), noNon = rows.filter(r => !r.access).length;
+      if (rows.length !== matched.length) warn.unshift({ t: 'info', m: 'ที่ตัวเลขไม่เท่ากัน: "ใบงานในไฟล์" นับเป็นใบงาน (' + rows.length + ') แต่ "ตรงกับแพลนแล้ว" นับเป็น non (เลขอินเทอร์เน็ต) ' + matched.length + ' non · non เดียวกันที่มีหลายใบงานนับเป็น 1 non — ' + rows.length + ' ใบงาน = ตรงกับแพลน ' + mt + ' ใบงาน (' + matched.length + ' non) + งานใหม่ ' + nw.length + ' + ต้องตรวจจำนวนใบงาน ' + ct + (noNon ? ' + ไม่มีเลข non ' + noNon : '') + ' (รวม ' + (mt + nw.length + ct + noNon) + ')' }); }
     $$('p3sum').innerHTML = [['ใบงานในไฟล์', rows.length, 'info', ''], ['ตรงกับแพลนแล้ว (non)', matched.length, 'ok', 'p3matchDet'], ['งานใหม่ (MA ' + nMA + ' / OM ' + nOM + ')', nw.length, nw.length ? 'warn' : 'ok', 'p3newPanel'], ['ต้องตรวจจำนวนใบงาน', check.length, check.length ? 'risk' : 'ok', 'p3warn']].concat(planTokens.length ? [['งานหายจากไฟล์ (อยู่ในแพลน)', notFound.filter(x => x.kind === 'missing').length, notFound.some(x => x.kind === 'missing') ? 'risk' : 'ok', 'p3nfPanel']] : []).map(x => card(x[0], x[1], x[2], x[3])).join('');
-    $$('p3warn').innerHTML = warn.map(w => '<div class="banner ' + (w.t === 'risk' ? 'risk' : 'warn') + '" style="margin-bottom:8px">' + (w.t === 'risk' ? '✖ ' : '⚠ ') + esc(w.m) + '</div>').join('');
+    $$('p3warn').innerHTML = warn.map(w => '<div class="banner ' + (w.t === 'risk' ? 'risk' : w.t === 'info' ? 'ok' : 'warn') + '" style="margin-bottom:8px">' + (w.t === 'risk' ? '✖ ' : w.t === 'info' ? 'ℹ ' : '⚠ ') + esc(w.m) + '</div>').join('');
     $$('p3newn').textContent = nw.length ? '· ' + nw.length + ' งาน' : '';
     $$('p3newPanel').classList.toggle('hasnew', nw.length > 0);
     renderNw();
