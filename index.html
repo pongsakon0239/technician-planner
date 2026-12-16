@@ -354,6 +354,24 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 .p5flt .fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
 .p5flt .fcols>div{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}
 .p5flt .fchk{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+
+.p3sets{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px}
+.p3setbtns{display:flex;flex-wrap:wrap;gap:6px}
+.p3setbtn{border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.p3setbtn:hover{border-color:#dc2626}.p3setbtn .n{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:999px;background:rgba(127,127,127,.18);font-size:12px;text-align:center}
+.p3setbtn.on{background:linear-gradient(135deg,#dc2626,#b91c1c);border-color:#b91c1c;color:#fff;font-weight:700}.p3setbtn.on .n{background:rgba(255,255,255,.25)}
+.p3msgs{margin:0 0 12px;background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(5,150,105,.06));border:2px solid #10b981;border-radius:12px;box-shadow:0 4px 14px rgba(16,185,129,.18)}
+.p3msgs>summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:14px;color:#047857;list-style:none;display:flex;align-items:center;gap:8px}
+.p3msgs>summary::-webkit-details-marker{display:none}.p3msgs>summary::after{content:'▾';margin-left:auto;font-size:16px}
+.p3msgs[open]>summary::after{content:'▴'}
+:root[data-theme=dark] .p3msgs>summary{color:#34d399}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .p3msgs>summary{color:#34d399}}
+.p3msgs .btn.primary{background:linear-gradient(135deg,#10b981,#059669);border-color:#059669;color:#fff}
+.p3msgs textarea{border-color:#6ee7b7}
+.p3msggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;padding:0 12px 12px}
+.p3msgbox{min-width:0}.p3msghd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;font-size:13px}
+.p3msghd select{padding:3px 6px;border:1px solid var(--line-strong);border-radius:6px;background:var(--panel);color:var(--ink)}
+.p3msgbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;line-height:1.45;resize:vertical;min-height:0}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -474,6 +492,7 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
     <div id="p3dropInfo"></div>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">ทีม (Contract Team) ที่ไม่เอา — แถวของทีมเหล่านี้จะถูกลบออกก่อนเทียบ</summary><textarea id="p3dropTxt" style="margin-top:8px;min-height:80px" aria-label="รายชื่อทีมที่ไม่เอา"></textarea><p class="muted" style="margin:4px 0 0;font-size:12px">1 บรรทัด = 1 ทีม · แก้แล้วกดออกจากช่องเพื่อบันทึก · จำไว้ในเครื่องนี้</p></details>
     <details style="margin-top:10px" id="p3mapDet" hidden><summary style="cursor:pointer;font-weight:600">ตรวจ / ปรับคอลัมน์ที่อ่านได้</summary><div id="p3maps"></div></details>
+  <div class="p3sets" id="p3sets"><span class="muted" style="font-size:13px;font-weight:600">โฟกัสชุดทีม:</span><div class="p3setbtns" id="p3setBtns" role="group" aria-label="เลือกชุดทีม"></div><div class="muted" id="p3setInfo" style="font-size:12px;width:100%"></div></div>
   <div class="tools" style="margin-top:10px"><span class="muted" style="font-size:13px">ใช้ไฟล์ที่อัปโหลดร่วมกันทั้งสองเมนู</span><span style="flex:1"></span><label class="muted" style="font-size:13px">เลือกวันที่ <select id="p3date"><option value="">ทุกวันในไฟล์</option></select></label><button class="btn small danger" id="p3clear">ล้างทั้งหมด</button></div>
 </section>
   <div class="p3tabs" id="p3tabs"><button type="button" class="p3tab on" data-p3tab="update">อัปเดตแพลนงานช่าง</button><button type="button" class="p3tab" data-p3tab="track">ติดตามปิดงาน</button></div>
@@ -487,6 +506,12 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
     <section class="panel" id="p3newPanel"><h2>งานใหม่ที่ไม่มีในแพลน <span class="muted" style="font-weight:400" id="p3newn"></span></h2>
       <div class="tools"><label class="muted" style="font-size:13px">ทีม <select id="p3nwTeam"></select></label><button class="btn small" id="p3nwSort" type="button">เรียงตามชื่อทีม</button><button class="btn small" id="p3cpTable">คัดลอกตาราง (บรรทัดแพลน / ช่าง / ทีม)</button></div>
       <div class="tscroll"><table class="data" id="p3tbl"></table></div></section>
+  <details class="p3msgs" id="p3msgs"><summary>💬 ข้อความส่ง LINE (2 ชุด · แก้ไขได้ · คลิกเพื่อเปิด/ปิด)</summary>
+    <div class="p3msggrid">
+      <div class="p3msgbox"><div class="p3msghd"><b>ชุด 1 · อัปเดตภายในวัน</b><span class="grow"></span><label>คำลงท้าย <select data-p3gen="1"><option value="ค่ะ">ค่ะ</option><option value="ครับ">ครับ</option></select></label><button class="btn small" type="button" data-p3msgreset="1" title="คืนค่าข้อความตั้งต้น (ใช้วันที่ปัจจุบัน)">รีเซ็ต</button><button class="btn small primary" type="button" data-p3msgcp="1">คัดลอก</button></div><textarea id="p3msg1" rows="4" aria-label="ข้อความชุด 1"></textarea></div>
+      <div class="p3msgbox"><div class="p3msghd"><b>ชุด 2 · อัปเดตงานวันถัดไป</b><span class="grow"></span><label>คำลงท้าย <select data-p3gen="2"><option value="ครับ">ครับ</option><option value="ค่ะ">ค่ะ</option></select></label><button class="btn small" type="button" data-p3msgreset="2" title="คืนค่าข้อความตั้งต้น (ใช้วันที่ถัดไป)">รีเซ็ต</button><button class="btn small primary" type="button" data-p3msgcp="2">คัดลอก</button></div><textarea id="p3msg2" rows="7" aria-label="ข้อความชุด 2"></textarea></div>
+    </div>
+  </details>
     <section class="panel" id="p3nfPanel" hidden></section>
     <section class="panel"><details id="p3matchDet"><summary style="cursor:pointer;font-weight:600" id="p3matchSum">ตรงกับแพลนแล้ว</summary><div id="p3match" style="margin-top:8px"></div></details></section>
   </section>
@@ -690,9 +715,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '36.6';
+const APP_VERSION = '36.7';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['36.7', '2026-12-16', 'โปรแกรม 3: เพิ่มกล่องข้อความส่ง LINE 2 ชุด (อัปเดตภายในวัน / งานวันถัดไป · เลือกครับ/ค่ะ · แก้ไขและคัดลอกได้ · ไฮไลต์เขียว อยู่ใต้งานใหม่ที่ไม่มีในแพลน) และปุ่มเลือกชุดทีม 4 ชุด (จับคู่ชื่อทีมแบบยืดหยุ่น เทียบเฉพาะทีมในชุดจากทั้ง 2 ไฟล์)'],
   ['36.6', '2026-12-11', 'โปรแกรม 3: เมื่อ "ใบงานในไฟล์" ไม่เท่ากับ "ตรงกับแพลนแล้ว (non)" แสดงข้อความอธิบายการนับ (ใบงาน vs non) พร้อมสูตรรวมให้ครบ'],
   ['36.5', '2026-12-11', 'โปรแกรม 5: เรียงเมนูใหม่ 1 เก็บข้อมูลลงชีต · 2 ทำรีพอทหัวหน้า · 3 แจ้งทีมพื้นที่'],
   ['36.4', '2026-12-07', 'โปรแกรม 5: ย้ายแถบตัวกรอง (คัดทีมออก / วัน-เวลางาน) ไปอยู่ใต้ช่องอัปโหลด เหนือ ② ตรวจสอบการจับคู่คอลัมน์'],
@@ -2787,6 +2813,48 @@ const P3 = (() => {
   let dropTeams = DROP_DEF.slice(); try { const x = JSON.parse(localStorage.getItem('p3drop') || 'null'); if (Array.isArray(x)) dropTeams = x.map(String); } catch (e) {}
   const lk = x => String(x || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const teamDropped = t => { const k = lk(t); if (!k) return false; return dropTeams.some(d => { const dk = lk(d); return dk && (dk === k || (dk.length >= 25 && k.length >= 25 && (k.startsWith(dk) || dk.startsWith(k)))); }); };
+  /* ชุดทีมที่โฟกัส: เลือกชุดแล้วเทียบเฉพาะทีมในชุด (จากทั้ง 2 ไฟล์) · 'all' = ใช้รายการทีมที่ไม่เอาตามเดิม */
+  const TEAM_SETS = [
+    { id: '1', name: '1 · AFP MA Monthly (WNP)', teams: ['AFPL_MA_AFP MA Monthly_WNP (BKK)_LT_FTH,+++'] },
+    { id: '2', name: '2 · ICT Corporation', teams: ['AFPL_MA_ICT_ICT Corperation (BKK)_4T_16054_82841_FTH,PLB'] },
+    { id: '3', name: '3 · Origin Fiber', teams: ['AFPL_MA_Origin Fiber_Origin Fiber (BKK)_4T_1012905_FTH,PLB'] },
+    { id: '4', name: '4 · KT (3 ทีม)', teams: ['AFPL_MA_KT (BKK)_4T_87325_FTH,PLB', 'AFPL_MA_KT (Phra Pradaeng)_4T_87325_FTH,PLB', 'AFPL_MA_KT (Samut Prakan)_4T_87325_FTH,PLB'] }
+  ];
+  let setSel = 'all'; try { const s = localStorage.getItem('p3set'); if (s === 'all' || TEAM_SETS.some(x => x.id === s)) setSel = s; } catch (e) {}
+  /* จับคู่ชื่อทีมแบบยืดหยุ่น (ชื่อที่ให้มาเป็นชื่อย่อ ไม่ต้องตรง 100%): ตรงทั้งชื่อ / ชื่อในไฟล์ "มี" ชื่อชุดอยู่ข้างใน / หรือคำสำคัญทุกคำของชื่อชุดอยู่ในชื่อทีมในไฟล์ (ไม่สนลำดับ ช่องว่าง ขีด วงเล็บ ตัวพิมพ์) */
+  const toks = x => String(x || '').normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const teamEq = (t, d) => { const k = lk(t), dk = lk(d); if (!k || !dk) return false; if (k === dk || k.includes(dk) || (dk.length >= 25 && dk.includes(k))) return true; const tk = toks(d); return tk.length >= 3 && tk.every(w => k.includes(w)); };
+  const curSet = () => TEAM_SETS.find(x => x.id === setSel);
+  const teamInSet = t => { const s = curSet(); return !!s && s.teams.some(d => teamEq(t, d)); };
+  const teamExcluded = t => setSel === 'all' ? teamDropped(t) : !teamInSet(t);
+  function renderSetBtns(allRaw) {
+    const box = $$('p3setBtns'); if (!box) return;
+    const cnt = x => allRaw ? allRaw.filter(r => x.teams.some(d => teamEq(r.team, d))).length : 0;
+    box.innerHTML = '<button type="button" class="p3setbtn' + (setSel === 'all' ? ' on' : '') + '" data-p3set="all" aria-pressed="' + (setSel === 'all') + '">ทั้งหมด (ตามทีมที่ไม่เอา)</button>' + TEAM_SETS.map(x => '<button type="button" class="p3setbtn' + (setSel === x.id ? ' on' : '') + '" data-p3set="' + x.id + '" aria-pressed="' + (setSel === x.id) + '" title="' + esc(x.teams.join('\n')) + '">' + esc(x.name) + (allRaw && allRaw.length ? ' <span class="n">' + cnt(x) + '</span>' : '') + '</button>').join('');
+    const s = curSet(), info = $$('p3setInfo');
+    if (!s) { info.textContent = 'แสดงทุกทีม ยกเว้นทีมในรายการ "ทีมที่ไม่เอา" ด้านล่าง'; return; }
+    info.innerHTML = 'เทียบเฉพาะ ' + s.teams.length + ' ทีมนี้จากทั้ง 2 ไฟล์ (จับคู่ชื่อแบบยืดหยุ่น ไม่ต้องตรง 100% · ไม่ใช้รายการทีมที่ไม่เอา): ' + s.teams.map(d => { const n = allRaw ? allRaw.filter(r => teamEq(r.team, d)).length : 0; return '<span style="white-space:nowrap">' + esc(d) + ' <b>' + (allRaw && allRaw.length ? (n ? n + ' แถว' : '<span style="color:#dc2626">ไม่พบในไฟล์</span>') : '') + '</b></span>'; }).join(' · ');
+  }
+  /* ข้อความ LINE 2 ชุด */
+  const MSG_T = {
+    '1': { gen: 'ค่ะ', tpl: d => 'อัปเดต ' + d.today + ' @All\n//รบกวนช่างตรวจสอบ SOA ให้ละเอียดว่ามีงานตรงตามแพลนหรือไม่ หากมีงานเกินหรืองานขาด รบกวนช่างแจ้งด้วย หากช่างไม่แจ้งถือว่างานนั้นอยู่ใน SOA ช่าง ช่างต้องรับผิดชอบในงานนั้นค่ะ' },
+    '2': { gen: 'ครับ', tpl: d => 'แพลนงานวันที่\n' + d.next + '\nงานไม่ตรงแพลน\nรบกวนแจ้งเลขnon+ชื่อช่างไว้นะครับ\nรบกวนช่างตรวจสอบรีมาคใบงานทุกเคสด้วยนะครับ สำหรับงานที่มีรายละเอียดเพิ่มเติ่มเเจ้งช่างเพิ่มเข้ามา\nเช่น เคสล็อคอุปกรณ์ รบกวนช่างเข้าเบิกอุปกรณ์ด้วยนะครับ\n\n@ALL' }
+  };
+  const p2 = n => String(n).padStart(2, '0');
+  function msgDates() { const t = new Date(), n = new Date(t); n.setDate(t.getDate() + 1); return { today: p2(t.getDate()) + '-' + p2(t.getMonth() + 1) + '-' + t.getFullYear(), next: p2(n.getMonth() + 1) + '/' + p2(n.getDate()) + '/' + n.getFullYear() }; }
+  const swapGen = (txt, g) => txt.replace(/ครับ|ค่ะ/g, g);
+  function msgFresh(k) { const m = MSG_T[k]; return swapGen(m.tpl(msgDates()), $$('p3msg' + k).closest('.p3msgbox').querySelector('select').value); }
+  function msgSave() { try { localStorage.setItem('p3msgs', JSON.stringify({ d: new Date().toDateString(), 1: [$$('p3msg1').value, document.querySelector('[data-p3gen="1"]').value], 2: [$$('p3msg2').value, document.querySelector('[data-p3gen="2"]').value] })); } catch (e) {} }
+  function msgInit() {
+    let sv = null; try { sv = JSON.parse(localStorage.getItem('p3msgs') || 'null'); } catch (e) {}
+    ['1', '2'].forEach(k => { const sel = document.querySelector('[data-p3gen="' + k + '"]'), ta = $$('p3msg' + k);
+      // ข้อความที่ผู้ใช้แก้ไว้จะจำค่าไว้เฉพาะวันเดียวกัน (วันใหม่ใช้ข้อความตั้งต้นพร้อมวันที่ใหม่)
+      if (sv && sv.d === new Date().toDateString() && sv[k]) { sel.value = sv[k][1]; ta.value = sv[k][0]; } else ta.value = msgFresh(k);
+      sel.addEventListener('change', () => { ta.value = swapGen(ta.value, sel.value); msgSave(); });
+      ta.addEventListener('input', msgSave); });
+    $$('p3msgs').addEventListener('click', e => { const r = e.target.closest('[data-p3msgreset]'), cp = e.target.closest('[data-p3msgcp]'); if (r) { const k = r.dataset.p3msgreset; $$('p3msg' + k).value = msgFresh(k); msgSave(); toast('คืนค่าข้อความตั้งต้นแล้ว', 'ok'); } else if (cp) copy($$('p3msg' + cp.dataset.p3msgcp).value); });
+    $$('p3setBtns').addEventListener('click', e => { const b = e.target.closest('[data-p3set]'); if (!b) return; setSel = b.dataset.p3set; try { localStorage.setItem('p3set', setSel); } catch (x) {} $$('p3date').value = ''; render(); });
+  }
   let chkAt = null, planTokens = [], planCount = {}, res = null, droppedN = { ma: 0, om: 0 };
   function autoMap(hdr) {
     const h = hdr.map(norm), m = {};
@@ -2833,14 +2901,15 @@ const P3 = (() => {
     planTokens = extractNon($$('p3paste').value); planCount = {}; planTokens.forEach(a => { planCount[a] = (planCount[a] || 0) + 1; });
     droppedN = { ma: 0, om: 0 };
     const allRaw = parseRows('ma').concat(parseRows('om')); allRaw.forEach(r => { r.pd = pdate(r.plan); });
-    const all = allRaw.filter(r => { if (teamDropped(r.team)) { droppedN[r.src]++; return false; } return true; });
+    renderSetBtns(allRaw);
+    const all = allRaw.filter(r => { if (teamExcluded(r.team)) { droppedN[r.src]++; return false; } return true; });
     // วันที่ในไฟล์
     const dates = {}; all.forEach(r => { const d = pdate(r.plan); r.pd = d; if (d && d.ymd) dates[d.ymd] = (dates[d.ymd] || 0) + 1; });
     const sel = $$('p3date'), cur = sel.value, ks = Object.keys(dates).sort();
     sel.innerHTML = '<option value="">ทุกวันในไฟล์ (' + ks.length + ' วัน)</option>' + ks.map(d => '<option value="' + d + '"' + (d === cur ? ' selected' : '') + '>' + d + ' (' + dates[d] + ' ใบงาน)</option>').join('');
     const day = sel.value; const rows = all.filter(r => !day || (r.pd && r.pd.ymd === day));
     $$('p3pinfo').textContent = planTokens.length ? 'อ่านเลข non ได้ ' + planTokens.length + ' รายการ (ไม่ซ้ำ ' + Object.keys(planCount).length + ')' : 'ยังไม่ได้วางข้อมูล';
-    $$('p3dropInfo').innerHTML = (droppedN.ma + droppedN.om) ? '<div class="banner ok" style="margin-top:8px">ตัดแถวของทีมที่ไม่เอาออกแล้ว <b>' + (droppedN.ma + droppedN.om) + '</b> แถว (MA ' + droppedN.ma + ' / OM ' + droppedN.om + ') — ไม่นำมาเทียบ</div>' : '';
+    $$('p3dropInfo').innerHTML = (droppedN.ma + droppedN.om) ? '<div class="banner ok" style="margin-top:8px">' + (setSel === 'all' ? 'ตัดแถวของทีมที่ไม่เอาออกแล้ว' : 'ตัดแถวนอกชุดทีมที่เลือกออกแล้ว') + ' <b>' + (droppedN.ma + droppedN.om) + '</b> แถว (MA ' + droppedN.ma + ' / OM ' + droppedN.om + ') — ไม่นำมาเทียบ</div>' : '';
     if (!rows.length) { res = null; $$('p3trk').hidden = true; $$('p3trkEmpty').hidden = false; $$('p3out').hidden = true; $$('p3count').textContent = ''; return; }
     const groups = {}; rows.forEach(r => { (groups[r.access] = groups[r.access] || []).push(r); });
     const nw = [], matched = [], check = [], warn = [];
@@ -2856,7 +2925,7 @@ const P3 = (() => {
     const planRef = {}; extractNonRef($$('p3paste').value).forEach(o => { (planRef[o.a] = planRef[o.a] || []).push(o.t); });
     const loaded = ['ma', 'om'].filter(k => SRC[k].raw);
     const notFound = Object.keys(planCount).filter(a => !inFiles.has(a)).map(a => {
-      const raw = allRaw.filter(r => r.access === a), kept = raw.filter(r => !teamDropped(r.team));
+      const raw = allRaw.filter(r => r.access === a), kept = raw.filter(r => !teamExcluded(r.team));
       let kind = 'missing', note = '';
       if (raw.length && !kept.length) { kind = 'dropped'; note = 'อยู่ในทีมที่ตัดออก: ' + [...new Set(raw.map(r => r.team || '(ไม่มีชื่อทีม)'))].join(', '); }
       else if (kept.length) { kind = 'otherday'; note = 'พบในไฟล์แต่คนละวัน: ' + [...new Set(kept.map(r => (r.pd && r.pd.ymd) || 'ไม่ทราบวัน'))].join(', ') + ' · ช่าง ' + [...new Set(kept.map(r => thaiOnly(r.eng) || r.eng || '-'))].join(', '); }
@@ -3019,6 +3088,7 @@ const P3 = (() => {
       ['dragover', 'dragenter'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('over'); })); ['dragleave', 'drop'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove('over'); }));
       d.addEventListener('drop', e => loadFile(key, e.dataTransfer.files[0]));
     });
+    msgInit(); renderSetBtns(null);
     $$('p3dropTxt').value = dropTeams.join('\n');
     $$('p3dropTxt').addEventListener('change', e => { dropTeams = e.target.value.split('\n').map(x => x.trim()).filter(Boolean); try { localStorage.setItem('p3drop', JSON.stringify(dropTeams)); } catch (x) {} render(); toast('บันทึกรายชื่อทีมที่ไม่เอาแล้ว (' + dropTeams.length + ' ทีม)', 'ok'); });
     $$('p3tabs').addEventListener('click', e => { const b = e.target.closest('[data-p3tab]'); if (!b) return; const t = b.dataset.p3tab; $$('p3tabs').querySelectorAll('.p3tab').forEach(x => x.classList.toggle('on', x === b)); $$('p3vUpdate').hidden = t !== 'update'; $$('p3vTrack').hidden = t !== 'track'; });
