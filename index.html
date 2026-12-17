@@ -715,9 +715,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '36.9';
+const APP_VERSION = '37.0';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['37.0', '2026-12-17', 'โปรแกรม 3 ข้อความ LINE ชุด 1: ต่อรายการงานใหม่ที่ไม่มีในแพลน (บรรทัด sN/non/เขต/เวลา) ท้ายข้อความ เว้น 1 บรรทัด อัปเดตอัตโนมัติตามตัวกรองทีม'],
   ['36.9', '2026-12-17', 'โปรแกรม 3 กล่องข้อความ LINE ชุด 2: ใช้รูปแบบวันที่ วัน-เดือน-ปี (เช่น 18-12-2026) และตัดบรรทัด @ALL ท้ายข้อความออก'],
   ['36.8', '2026-12-16', 'โปรแกรม 3 ⑥ งานในแพลนที่ไม่พบในไฟล์: เพิ่มคอลัมน์ Slot เวลา (อ่านจากบรรทัดแพลนที่วาง เช่น s3/...) และเรียงตาม Slot'],
   ['36.7', '2026-12-16', 'โปรแกรม 3: เพิ่มกล่องข้อความส่ง LINE 2 ชุด (อัปเดตภายในวัน / งานวันถัดไป · เลือกครับ/ค่ะ · แก้ไขและคัดลอกได้ · ไฮไลต์เขียว อยู่ใต้งานใหม่ที่ไม่มีในแพลน) และปุ่มเลือกชุดทีม 4 ชุด (จับคู่ชื่อทีมแบบยืดหยุ่น เทียบเฉพาะทีมในชุดจากทั้ง 2 ไฟล์)'],
@@ -2846,6 +2847,14 @@ const P3 = (() => {
   function msgDates() { const t = new Date(), n = new Date(t); n.setDate(t.getDate() + 1); return { today: p2(t.getDate()) + '-' + p2(t.getMonth() + 1) + '-' + t.getFullYear(), next: p2(n.getDate()) + '-' + p2(n.getMonth() + 1) + '-' + n.getFullYear() }; }
   const swapGen = (txt, g) => txt.replace(/ครับ|ค่ะ/g, g);
   function msgFresh(k) { const m = MSG_T[k]; return swapGen(m.tpl(msgDates()), $$('p3msg' + k).closest('.p3msgbox').querySelector('select').value); }
+  /* ชุด 1: ต่อรายการงานใหม่ (บรรทัดแพลน) ท้ายข้อความ เว้น 1 บรรทัด */
+  let nwLines = [];
+  function syncMsg1(lines) {
+    if (lines) nwLines = lines; const ta = $$('p3msg1'); if (!ta) return;
+    let arr = ta.value.replace(/\s+$/, '').split('\n');
+    while (arr.length && (/^\s*s\s*[1-5]\s*\/.+$/i.test(arr[arr.length - 1]) || !arr[arr.length - 1].trim())) arr.pop();
+    ta.value = arr.join('\n') + (nwLines.length ? '\n\n' + nwLines.join('\n') : ''); msgSave();
+  }
   function msgSave() { try { localStorage.setItem('p3msgs', JSON.stringify({ d: new Date().toDateString(), 1: [$$('p3msg1').value, document.querySelector('[data-p3gen="1"]').value], 2: [$$('p3msg2').value, document.querySelector('[data-p3gen="2"]').value] })); } catch (e) {} }
   function msgInit() {
     let sv = null; try { sv = JSON.parse(localStorage.getItem('p3msgs') || 'null'); } catch (e) {}
@@ -2854,7 +2863,7 @@ const P3 = (() => {
       if (sv && sv.d === new Date().toDateString() && sv[k]) { sel.value = sv[k][1]; ta.value = sv[k][0]; } else ta.value = msgFresh(k);
       sel.addEventListener('change', () => { ta.value = swapGen(ta.value, sel.value); msgSave(); });
       ta.addEventListener('input', msgSave); });
-    $$('p3msgs').addEventListener('click', e => { const r = e.target.closest('[data-p3msgreset]'), cp = e.target.closest('[data-p3msgcp]'); if (r) { const k = r.dataset.p3msgreset; $$('p3msg' + k).value = msgFresh(k); msgSave(); toast('คืนค่าข้อความตั้งต้นแล้ว', 'ok'); } else if (cp) copy($$('p3msg' + cp.dataset.p3msgcp).value); });
+    $$('p3msgs').addEventListener('click', e => { const r = e.target.closest('[data-p3msgreset]'), cp = e.target.closest('[data-p3msgcp]'); if (r) { const k = r.dataset.p3msgreset; $$('p3msg' + k).value = msgFresh(k); if (k === '1') syncMsg1(); msgSave(); toast('คืนค่าข้อความตั้งต้นแล้ว', 'ok'); } else if (cp) copy($$('p3msg' + cp.dataset.p3msgcp).value); });
     $$('p3setBtns').addEventListener('click', e => { const b = e.target.closest('[data-p3set]'); if (!b) return; setSel = b.dataset.p3set; try { localStorage.setItem('p3set', setSel); } catch (x) {} $$('p3date').value = ''; render(); });
   }
   let chkAt = null, planTokens = [], planCount = {}, res = null, droppedN = { ma: 0, om: 0 };
@@ -3073,7 +3082,7 @@ const P3 = (() => {
     const sel = $$('p3nwTeam'), ts = Object.keys(cnt).sort((a, b) => a.localeCompare(b, 'th'));
     sel.innerHTML = '<option value="">ทุกทีม (' + nw.length + ')</option>' + ts.map(t => '<option value="' + esc(t) + '"' + (t === nwTeam ? ' selected' : '') + '>' + esc(t) + ' (' + cnt[t] + ')</option>').join('') + (nw.some(x => !x.team) ? '<option value="__none"' + (nwTeam === '__none' ? ' selected' : '') + '>(ไม่มีทีม)</option>' : '');
     $$('p3nwSort').textContent = nwSort ? '✓ เรียงตามชื่อทีม' : 'เรียงตามชื่อทีม'; $$('p3nwSort').classList.toggle('primary', nwSort);
-    const v = nwVis();
+    const v = nwVis(); syncMsg1(v.map(o => o.x.line));
     $$('p3tbl').innerHTML = nw.length ? '<thead><tr><th>#</th><th>① บรรทัดแพลน</th><th>② ชื่อช่างที่ได้รับงาน</th><th><button type="button" class="btn small" data-p3nwsort="1" title="กดเพื่อเรียงตามชื่อทีม">③ ชื่อทีมที่ได้รับงาน ' + (nwSort ? '▲' : '⇅') + '</button></th><th>ไฟล์</th><th>ข้อควรตรวจ</th><th><button class="btn small primary" data-p3cpall="1">คัดลอกทั้งหมด (' + v.length + ')</button></th></tr></thead><tbody>' + (v.map((o, k) => { const x = o.x; return '<tr data-i="' + o.i + '"><td>' + (k + 1) + '</td><td><code>' + esc(x.line) + '</code></td><td>' + (x.eng ? esc(x.eng) : '<span class="muted">—</span>') + '</td><td>' + (x.team ? esc(x.team) : '<span class="muted">—</span>') + '</td><td><span class="pill ' + (x.src === 'om' ? 'ok' : 'off') + '">' + (x.src === 'om' ? 'OM' : 'MA') + '</span></td><td>' + (x.warn.length ? '<span class="pill warn">⚠ ' + esc(x.warn.join(' · ')) + '</span>' : '') + (x.dupN > 1 ? ' <span class="pill warn">non ซ้ำ ' + x.dupN + ' ใบงาน</span>' : '') + '</td><td><button class="btn small" data-p3cp="' + o.i + '">คัดลอก</button></td></tr>'; }).join('') || '<tr><td colspan="7" class="muted" style="padding:14px">ไม่มีงานของทีมที่เลือก</td></tr>') + '</tbody>' : '<tbody><tr><td class="muted" style="padding:14px">ไม่มีงานใหม่ — ทุก non ในไฟล์มีในแพลนแล้ว</td></tr></tbody>';
     $$('p3newn').textContent = nw.length ? '· ' + (v.length < nw.length ? v.length + ' จาก ' + nw.length : nw.length) + ' งาน' : '';
   }
