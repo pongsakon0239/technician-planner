@@ -715,9 +715,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '37.1';
+const APP_VERSION = '37.2';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['37.2', '2026-12-18', 'โปรแกรม 3 ข้อความ LINE: ปรับการหาวันที่ให้ยืดหยุ่นขึ้น (รองรับ . - / และปีสั้น/ยาว, ไม่มีป้ายกำกับก็แทนวันที่แรกที่พบ)'],
   ['37.1', '2026-12-18', 'โปรแกรม 3 ข้อความ LINE: วันที่อัปเดตอัตโนมัติ ชุด 1 = วันนี้ ชุด 2 = พรุ่งนี้ (ตรวจทุก 30 วินาที/เมื่อกลับมาที่หน้านี้/ก่อนคัดลอก) คงข้อความอื่นที่แก้ไว้'],
   ['37.0', '2026-12-17', 'โปรแกรม 3 ข้อความ LINE ชุด 1: ต่อรายการงานใหม่ที่ไม่มีในแพลน (บรรทัด sN/non/เขต/เวลา) ท้ายข้อความ เว้น 1 บรรทัด อัปเดตอัตโนมัติตามตัวกรองทีม'],
   ['36.9', '2026-12-17', 'โปรแกรม 3 กล่องข้อความ LINE ชุด 2: ใช้รูปแบบวันที่ วัน-เดือน-ปี (เช่น 18-12-2026) และตัดบรรทัด @ALL ท้ายข้อความออก'],
@@ -2858,9 +2859,10 @@ const P3 = (() => {
   }
   /* วันที่ในข้อความ LINE อัปเดตอัตโนมัติ: ชุด 1 = วันนี้, ชุด 2 = พรุ่งนี้ (แก้เฉพาะตัวเลขวันที่ ข้อความอื่นที่แก้ไว้คงเดิม) */
   function refreshMsgDates() {
-    const d = msgDates(), D = '\\d{1,2}[-/]\\d{1,2}[-/]\\d{4}';
+    const d = msgDates(), D = '\\d{1,2}[-/.]\\d{1,2}[-/.]\\d{2,4}';
     const t1 = $$('p3msg1'), t2 = $$('p3msg2'); if (!t1 || !t2) return;
-    const a = t1.value.replace(new RegExp('(อัปเดต\\s*)' + D), '$1' + d.today), b = t2.value.replace(new RegExp('(แพลนงานวันที่\\s*)' + D), '$1' + d.next);
+    const fix = (txt, lab, val) => { const r = new RegExp('(' + lab + '[^\\d]{0,20})' + D); return r.test(txt) ? txt.replace(r, '$1' + val) : txt.replace(new RegExp(D), val); };
+    const a = fix(t1.value, 'อัปเดต', d.today), b = fix(t2.value, 'แพลนงานวันที่', d.next);
     if (a !== t1.value || b !== t2.value) { t1.value = a; t2.value = b; msgSave(); }
   }
   function msgSave() { try { localStorage.setItem('p3msgs', JSON.stringify({ d: new Date().toDateString(), 1: [$$('p3msg1').value, document.querySelector('[data-p3gen="1"]').value], 2: [$$('p3msg2').value, document.querySelector('[data-p3gen="2"]').value] })); } catch (e) {} }
