@@ -372,6 +372,8 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
 .p3msgbox{min-width:0}.p3msghd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;font-size:13px}
 .p3msghd select{padding:3px 6px;border:1px solid var(--line-strong);border-radius:6px;background:var(--panel);color:var(--ink)}
 .p3msgbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;line-height:1.45;resize:vertical;min-height:0}
+
+.bkbox{margin:18px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)} .bkbox h2{margin:0 0 6px;font-size:16px} .bkbox .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 <div id="p1" hidden>
 <header class="top">
@@ -458,6 +460,10 @@ table.plan tbody tr:nth-child(8n+1) th.c-name{box-shadow:inset 5px 0 0 var(--s1)
     <a class="pcard" href="#soa" style="--c:#0ea5e9"><svg class="art" viewBox="0 0 320 150" role="img" aria-label="ภาพประกอบ: ไฟล์ Excel ถูกแปลงเป็นรายละเอียดงาน 8 บรรทัด พร้อมปุ่มคัดลอก"><rect x="0.5" y="0.5" width="319" height="149" rx="12" fill="var(--empty-bg)" stroke="var(--line)"/><g transform="translate(18 32)"><rect width="76" height="86" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/><rect width="76" height="16" rx="8" fill="#16a34a"/><rect y="8" width="76" height="8" fill="#16a34a"/><g stroke="var(--line-strong)"><line x1="0" y1="34" x2="76" y2="34"/><line x1="0" y1="52" x2="76" y2="52"/><line x1="0" y1="70" x2="76" y2="70"/><line x1="25" y1="16" x2="25" y2="86"/><line x1="50" y1="16" x2="50" y2="86"/></g></g><g stroke="#0ea5e9" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M104 75 H128"/><path d="M122 69 L128 75 L122 81"/></g><g transform="translate(138 14)"><rect width="164" height="122" rx="8" fill="var(--panel)" stroke="#0ea5e9"/><g fill="var(--line-strong)"><rect x="12" y="14" width="90" height="5" rx="2.5"/><rect x="12" y="28" width="116" height="5" rx="2.5"/><rect x="12" y="42" width="100" height="5" rx="2.5"/><rect x="12" y="56" width="124" height="5" rx="2.5"/><rect x="12" y="70" width="84" height="5" rx="2.5"/><rect x="12" y="84" width="108" height="5" rx="2.5"/><rect x="12" y="98" width="96" height="5" rx="2.5"/></g></g></svg><span class="no">โปรแกรม 4</span><h2>รายละเอียดงาน (กรณี SOA ล่ม)</h2><p>อัปโหลดไฟล์ใบงานแบบเดิม แล้วสร้างรายละเอียดงาน 8 หัวข้อ (ช่าง, Access Number, เวลานัด, ที่อยู่, Title, พิกัด, ชื่อลูกค้า, เบอร์โทร) พร้อมปุ่มคัดลอก</p><span class="go">เปิดโปรแกรม →</span></a>
     <a class="pcard" href="#failed" style="--c:#dc2626"><svg class="art" viewBox="0 0 320 150" role="img" aria-label="ภาพประกอบ: ตารางใบงาน Failed ที่คัดลอกไปวางในชีตได้"><rect x="0.5" y="0.5" width="319" height="149" rx="12" fill="var(--empty-bg)" stroke="var(--line)"/><g transform="translate(20 22)"><rect width="280" height="106" rx="8" fill="var(--panel)" stroke="var(--line-strong)"/><rect width="280" height="22" rx="8" fill="#dc2626"/><rect y="12" width="280" height="10" fill="#dc2626"/><g stroke="var(--line-strong)"><line x1="0" y1="46" x2="280" y2="46"/><line x1="0" y1="68" x2="280" y2="68"/><line x1="0" y1="90" x2="280" y2="90"/><line x1="56" y1="22" x2="56" y2="106"/><line x1="112" y1="22" x2="112" y2="106"/><line x1="168" y1="22" x2="168" y2="106"/><line x1="224" y1="22" x2="224" y2="106"/></g><g stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"><path d="M240 30 l10 10 M250 30 l-10 10"/></g></g></svg><span class="no">โปรแกรม 5</span><h2>ติดตามใบงาน Failed</h2><p>อัปโหลดไฟล์ Excel แล้วเลือกดู 2 แบบ: เก็บข้อมูลลงชีต (14 คอลัมน์ คัดลอกไปวางได้ทันที) หรือนำข้อมูลไปแจ้งทีมพื้นที่</p><span class="go">เปิดโปรแกรม →</span></a>
   </div>
+  <section class="bkbox" aria-label="สำรองและกู้คืนข้อมูล"><h2>💾 สำรอง / กู้คืนข้อมูลทั้งหมด</h2>
+    <p class="muted">เก็บข้อมูลโปรแกรม 1 และการตั้งค่าของทุกโปรแกรมเป็นไฟล์ .json เดียว ใช้ย้ายเครื่องหรือกันข้อมูลหาย (ไฟล์สำรองมีข้อมูลลูกค้าของโปรแกรม 1 เก็บไว้เฉพาะที่ปลอดภัย)</p>
+    <div class="row"><button class="btn primary" id="bkExport" type="button">สำรองข้อมูลทั้งหมด</button> <button class="btn" id="bkImport" type="button">กู้คืนจากไฟล์สำรอง</button></div>
+  </section>
   <p class="note">ข้อมูลของโปรแกรม 1 เก็บในเบราว์เซอร์เครื่องนี้ · โปรแกรม 2, 3, 4 และ 5 ไม่บันทึกข้อมูลลูกค้าไว้เลย (อยู่ในหน้าจอจนกว่าจะปิดหรือรีเฟรช) เก็บเฉพาะค่าที่ตั้งไว้ เช่น ชื่อทีมผู้ขอ</p>
 </div>
 
@@ -715,9 +721,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '37.3';
+const APP_VERSION = '37.4';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['37.4', '2026-12-21', 'หน้าแรก: เพิ่มปุ่ม สำรอง/กู้คืนข้อมูลทั้งหมด (ข้อมูลโปรแกรม 1 + การตั้งค่าทุกโปรแกรม เป็นไฟล์ .json เดียว) และแจ้งเตือนเมื่อบันทึกข้อมูลในเบราว์เซอร์ไม่สำเร็จ'],
   ['37.3', '2026-12-19', 'โปรแกรม 3 ข้อความ LINE ชุด 2: เพิ่ม @All บรรทัดบนสุด'],
   ['37.2', '2026-12-18', 'โปรแกรม 3 ข้อความ LINE: ปรับการหาวันที่ให้ยืดหยุ่นขึ้น (รองรับ . - / และปีสั้น/ยาว, ไม่มีป้ายกำกับก็แทนวันที่แรกที่พบ)'],
   ['37.1', '2026-12-18', 'โปรแกรม 3 ข้อความ LINE: วันที่อัปเดตอัตโนมัติ ชุด 1 = วันนี้ ชุด 2 = พรุ่งนี้ (ตรวจทุก 30 วินาที/เมื่อกลับมาที่หน้านี้/ก่อนคัดลอก) คงข้อความอื่นที่แก้ไว้'],
@@ -1221,7 +1228,7 @@ function save() {
   S.savedAt = Date.now(); savePrefsNow();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    try { await idbSet('state', JSON.stringify(S)); memStore.ok = true; } catch (e) { memStore.ok = false; memStore.warn = 'บันทึกถาวรไม่สำเร็จ: ' + (e && e.message || e); }
+    try { await idbSet('state', JSON.stringify(S)); memStore.ok = true; } catch (e) { memStore.ok = false; memStore.warn = 'บันทึกถาวรไม่สำเร็จ: ' + (e && e.message || e); if (window.lsWarn) lsWarn('บันทึกข้อมูลโปรแกรม 1 ไม่สำเร็จ (พื้นที่เต็มหรือโหมดส่วนตัว) แนะนำให้กดสำรองข้อมูลที่หน้าแรกทันที'); }
     if (window.onSaved) window.onSaved();
   }, 250);
 }
@@ -2866,7 +2873,7 @@ const P3 = (() => {
     const a = fix(t1.value, 'อัปเดต', d.today), b = fix(t2.value, 'แพลนงานวันที่', d.next);
     if (a !== t1.value || b !== t2.value) { t1.value = a; t2.value = b; msgSave(); }
   }
-  function msgSave() { try { localStorage.setItem('p3msgs', JSON.stringify({ d: new Date().toDateString(), 1: [$$('p3msg1').value, document.querySelector('[data-p3gen="1"]').value], 2: [$$('p3msg2').value, document.querySelector('[data-p3gen="2"]').value] })); } catch (e) {} }
+  function msgSave() { try { localStorage.setItem('p3msgs', JSON.stringify({ d: new Date().toDateString(), 1: [$$('p3msg1').value, document.querySelector('[data-p3gen="1"]').value], 2: [$$('p3msg2').value, document.querySelector('[data-p3gen="2"]').value] })); } catch (e) { if (window.lsWarn) lsWarn(); } }
   function msgInit() {
     let sv = null; try { sv = JSON.parse(localStorage.getItem('p3msgs') || 'null'); } catch (e) {}
     ['1', '2'].forEach(k => { const sel = document.querySelector('[data-p3gen="' + k + '"]'), ta = $$('p3msg' + k);
@@ -3481,6 +3488,47 @@ const P5 = (() => {
     });
   }
   return { init };
+})();
+
+/* ===== สำรอง/กู้คืนข้อมูลทั้งหมด (หน้าแรก) — รวมข้อมูลโปรแกรม 1 (IndexedDB) และการตั้งค่าของทุกโปรแกรม (localStorage) เป็นไฟล์ .json เดียว ===== */
+const BK = (() => {
+  const LS_KEYS = ['tp_theme', 'tp_prefs', 'tp_p5_ex', 'p2cfg', 'p2reasons', 'p3drop', 'p3msg', 'p3missmsg', 'p3set', 'p3msgs'];
+  const warnOnce = (() => { let t = 0; return m => { if (Date.now() - t > 60000) { t = Date.now(); try { toast(m, 'err'); } catch (e) {} } }; })();
+  async function exportAll() {
+    try {
+      if (typeof S !== 'undefined' && S) await flushSave();
+      const o = { app: 'technician-planner-backup', ver: APP_VERSION, ts: new Date().toISOString(), idb: {}, ls: {} };
+      for (const k of ['state', 'prefs']) { try { const v = await idbGet(k); if (v != null) o.idb[k] = v; } catch (e) {} }
+      LS_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) o.ls[k] = v; } catch (e) {} });
+      const n = Object.keys(o.idb).length + Object.keys(o.ls).length;
+      if (!n) { toast('ยังไม่มีข้อมูลให้สำรอง', 'warn'); return; }
+      await saveFile('technician-planner-backup-' + new Date().toISOString().slice(0, 10) + '.json', new Blob([JSON.stringify(o)], { type: 'application/json' }));
+    } catch (e) { toast('สำรองข้อมูลไม่สำเร็จ: ' + (e && e.message || e), 'err'); }
+  }
+  function importAll() {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+    i.onchange = async () => {
+      const f = i.files[0]; if (!f) return;
+      let o; try { o = JSON.parse(await f.text()); } catch (e) { toast('อ่านไฟล์ไม่ได้: ไม่ใช่ไฟล์ JSON', 'err'); return; }
+      if (!o || o.app !== 'technician-planner-backup' || typeof o.idb !== 'object' || typeof o.ls !== 'object') { toast('ไม่ใช่ไฟล์สำรองของโปรแกรมนี้ (ไฟล์ต้องสร้างจากปุ่ม "สำรองข้อมูลทั้งหมด")', 'err'); return; }
+      const nI = Object.keys(o.idb).length, nL = Object.keys(o.ls).length;
+      ask('กู้คืนข้อมูลจากไฟล์สำรอง?', '<p>ไฟล์: <b>' + h(f.name) + '</b><br>สร้างเมื่อ ' + h(o.ts || '-') + ' (เวอร์ชัน ' + h(o.ver || '-') + ')<br>ข้อมูลโปรแกรม 1: ' + (o.idb.state ? 'มี' : 'ไม่มี') + ' · การตั้งค่า ' + nL + ' รายการ</p><p class="bad"><b>ข้อมูลปัจจุบันในเบราว์เซอร์นี้จะถูกแทนที่</b> ควรกดสำรองข้อมูลปัจจุบันก่อน</p>', [
+        { label: 'ยกเลิก', fn: () => closeModal() },
+        { label: 'กู้คืนและโหลดใหม่', cls: 'primary', fn: async () => {
+          try {
+            for (const k of ['state', 'prefs']) if (typeof o.idb[k] === 'string') await idbSet(k, o.idb[k]);
+            LS_KEYS.forEach(k => { if (typeof o.ls[k] === 'string') { try { localStorage.setItem(k, o.ls[k]); } catch (e) {} } });
+            location.reload();
+          } catch (e) { toast('กู้คืนไม่สำเร็จ: ' + (e && e.message || e), 'err'); }
+        } }
+      ]);
+    };
+    i.click();
+  }
+  const a = document.getElementById('bkExport'), b = document.getElementById('bkImport');
+  if (a) a.addEventListener('click', exportAll); if (b) b.addEventListener('click', importAll);
+  window.lsWarn = m => warnOnce(m || 'บันทึกการตั้งค่าในเบราว์เซอร์ไม่สำเร็จ (พื้นที่เต็มหรือโหมดส่วนตัว) ค่าที่แก้อาจหายเมื่อปิดหน้า');
+  return { exportAll, importAll };
 })();
 
 /* ===== หน้าแรก / สลับโปรแกรมด้วย hash: (ว่าง)=หน้าแรก #planner=จัดแพลน #dispatch=ขอเปิดพื้นที่ ===== */
