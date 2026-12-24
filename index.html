@@ -1,4 +1,6 @@
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src data: blob:; connect-src https://routes.googleapis.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>โปรแกรมจัดแพลนช่าง</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -721,9 +723,10 @@ function klongOf(addr) {
 }
 
 /* เวอร์ชันโปรแกรม: แก้เล็กน้อย (เพิ่ม Title/แพ็กเกจ/คำไฮไลต์) = 24.1, 24.2 … ; แก้หลายหัวข้อใหญ่ = เลขถัดไป (25) */
-const APP_VERSION = '37.4';
+const APP_VERSION = '37.5';
 const SEED_V = 1; /* เพิ่มเลขนี้เมื่อต้องการให้รายการค่าตั้งต้นใหม่ถูกรวมเข้าเครื่องผู้ใช้อีกครั้ง */
 const CHANGELOG = [
+  ['37.5', '2026-12-24', 'เสริมความปลอดภัยหน้าเว็บ: ใส่นโยบาย Content-Security-Policy (จำกัดแหล่งสคริปต์/การเชื่อมต่อ/ภาพ ป้องกันข้อมูลรั่วออกไปเว็บอื่นและสคริปต์แปลกปลอม) และ no-referrer; ตรวจรายการแสดงผลข้อมูลจากไฟล์ว่าผ่านการ escape'],
   ['37.4', '2026-12-21', 'หน้าแรก: เพิ่มปุ่ม สำรอง/กู้คืนข้อมูลทั้งหมด (ข้อมูลโปรแกรม 1 + การตั้งค่าทุกโปรแกรม เป็นไฟล์ .json เดียว) และแจ้งเตือนเมื่อบันทึกข้อมูลในเบราว์เซอร์ไม่สำเร็จ'],
   ['37.3', '2026-12-19', 'โปรแกรม 3 ข้อความ LINE ชุด 2: เพิ่ม @All บรรทัดบนสุด'],
   ['37.2', '2026-12-18', 'โปรแกรม 3 ข้อความ LINE: ปรับการหาวันที่ให้ยืดหยุ่นขึ้น (รองรับ . - / และปีสั้น/ยาว, ไม่มีป้ายกำกับก็แทนวันที่แรกที่พบ)'],
